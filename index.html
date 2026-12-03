@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>นาฬิกาตั้งโต๊ะ 5 โหมด - Thai Desk Clock & Utility</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Prompt & Fallback Monospace Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Prompt:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link href="https://fonts.cdnfonts.com/css/alarm-clock" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        
+        /* Digital-7 Mono Font Face with Reliable CDN & Local Fallback */
+        @font-face {
+            font-family: 'Digital7Mono';
+            src: local('alarm clock'),
+                 local('alarm clock'),
+                 url('https://fonts.cdnfonts.com/css/alarm-clock') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        :root {
+            --bg-color: #000000;
+            --surface-color: rgba(255, 255, 255, 0.07);
+            --surface-hover: rgba(255, 255, 255, 0.14);
+            --surface-border: rgba(255, 255, 255, 0.15);
+            --text-primary: #ffffff;
+            --text-secondary: #9ca3af;
+            --accent-color: #ffffff;
+            --glow-shadow: 0 0 22px rgba(255, 255, 255, 0.25);
+            --ghost-opacity: 0.055;
+        }
+
+        /* Theme Presets */
+        [data-theme="oled"] {
+            --bg-color: #000000;
+            --surface-color: rgba(255, 255, 255, 0.07);
+            --surface-hover: rgba(255, 255, 255, 0.14);
+            --surface-border: rgba(255, 255, 255, 0.15);
+            --text-primary: #ffffff;
+            --text-secondary: #9ca3af;
+            --accent-color: #ffffff;
+            --glow-shadow: 0 0 22px rgba(255, 255, 255, 0.25);
+            --ghost-opacity: 0.055;
+        }
+
+        [data-theme="green"] {
+            --bg-color: #000000;
+            --surface-color: rgba(34, 197, 94, 0.09);
+            --surface-hover: rgba(34, 197, 94, 0.18);
+            --surface-border: rgba(34, 197, 94, 0.25);
+            --text-primary: #4ade80;
+            --text-secondary: #22c55e;
+            --accent-color: #4ade80;
+            --glow-shadow: 0 0 28px rgba(74, 222, 128, 0.45);
+            --ghost-opacity: 0.07;
+        }
+
+        [data-theme="amber"] {
+            --bg-color: #000000;
+            --surface-color: rgba(245, 158, 11, 0.09);
+            --surface-hover: rgba(245, 158, 11, 0.18);
+            --surface-border: rgba(245, 158, 11, 0.25);
+            --text-primary: #fbbf24;
+            --text-secondary: #d97706;
+            --accent-color: #fbbf24;
+            --glow-shadow: 0 0 28px rgba(251, 191, 36, 0.45);
+            --ghost-opacity: 0.07;
+        }
+
+        [data-theme="cyan"] {
+            --bg-color: #000000;
+            --surface-color: rgba(56, 189, 248, 0.09);
+            --surface-hover: rgba(56, 189, 248, 0.18);
+            --surface-border: rgba(56, 189, 248, 0.25);
+            --text-primary: #38bdf8;
+            --text-secondary: #0284c7;
+            --accent-color: #38bdf8;
+            --glow-shadow: 0 0 28px rgba(56, 189, 248, 0.45);
+            --ghost-opacity: 0.07;
+        }
+
+        [data-theme="light"] {
+            --bg-color: #f8fafc;
+            --surface-color: rgba(15, 23, 42, 0.06);
+            --surface-hover: rgba(15, 23, 42, 0.12);
+            --surface-border: rgba(15, 23, 42, 0.14);
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --accent-color: #0284c7;
+            --glow-shadow: none;
+            --ghost-opacity: 0.06;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: 'Prompt', sans-serif;
+            transition: background-color 0.35s ease, color 0.35s ease;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            height: 100dvh;
+            width: 100vw;
+        }
+
+        .font-prompt {
+            font-family: 'Prompt', sans-serif;
+        }
+
+        .font-digital {
+            font-family: 'Digital7Mono', 'Share Tech Mono', 'Orbitron', monospace;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.04em;
+        }
+
+        .digital-glow {
+            text-shadow: var(--glow-shadow);
+        }
+
+        .word-glow {
+            text-shadow: var(--glow-shadow);
+        }
+
+        /* 7-Segment Ghost Background Effect */
+        .segment-container {
+            position: relative;
+            display: inline-flex;
+            align-items: baseline;
+            justify-content: center;
+        }
+
+        .segment-ghost {
+            position: absolute;
+            inset: 0;
+            color: var(--text-primary);
+            opacity: var(--ghost-opacity);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .segment-active {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Blinking Colon */
+        @keyframes pulseColon {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0.25; }
+        }
+        .colon-blink {
+            animation: pulseColon 1s infinite;
+        }
+
+        /* Alarm Flash Animation */
+        @keyframes alarmFlash {
+            0%, 100% { background-color: var(--bg-color); }
+            50% { background-color: rgba(239, 68, 68, 0.24); }
+        }
+        .alarm-ringing {
+            animation: alarmFlash 0.75s infinite;
+        }
+
+        /* Auto-Hide UI Transitions */
+        .ui-auto-hide {
+            transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .ui-hidden .ui-auto-hide-bottom {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(14px);
+        }
+
+        .ui-hidden .ui-auto-hide-top {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(-14px);
+        }
+
+        .ui-hidden {
+            cursor: none;
+        }
+
+        /* Glass Surface Button */
+        .glass-btn {
+            background: var(--surface-color);
+            border: 1px solid var(--surface-border);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: var(--text-primary);
+            transition: all 0.2s ease;
+        }
+
+        .glass-btn:hover {
+            background: var(--surface-hover);
+        }
+
+        .glass-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* Active Mode Pill */
+        .mode-pill-active {
+            background-color: var(--text-primary) !important;
+            color: var(--bg-color) !important;
+            font-weight: 600;
+            opacity: 1 !important;
+        }
+
+        /* Primary Action Button */
+        .primary-action-btn {
+            background-color: var(--text-primary);
+            color: var(--bg-color);
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        .primary-action-btn:hover {
+            filter: brightness(0.92);
+        }
+        .primary-action-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* Custom Thin Scrollbar */
+        .custom-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: var(--surface-border);
+            border-radius: 999px;
+        }
+
+        /* Hide Number Spinners */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body data-theme="oled" class="flex flex-col justify-between items-center relative">
+
+    <!-- Top Status & Utility Bar -->
+    <header class="ui-auto-hide ui-auto-hide-top w-full max-w-6xl px-3 sm:px-6 pt-3 sm:pt-5 flex items-center justify-between gap-2 z-30">
+        <!-- Brand & Background Running Status Badges -->
+        <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full animate-pulse" style="background-color: var(--accent-color);"></span>
+            <span class="text-xs sm:text-sm font-medium tracking-wider uppercase hidden sm:inline" style="color: var(--text-secondary);">
+                THAI DESK CLOCK
+            </span>
+
+            <!-- Active Background Stopwatch Badge -->
+            <button type="button" id="bgStopwatchBadge" onclick="setMode('stopwatch')" class="hidden glass-btn px-2.5 py-1 rounded-full text-xs font-prompt flex items-center gap-1.5 text-emerald-400 border-emerald-500/40 cursor-pointer">
+                <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+                <span id="bgStopwatchTime" class="font-digital text-sm">00:00</span>
+            </button>
+
+            <!-- Active Background Timer Badge -->
+            <button type="button" id="bgTimerBadge" onclick="setMode('timer')" class="hidden glass-btn px-2.5 py-1 rounded-full text-xs font-prompt flex items-center gap-1.5 text-amber-400 border-amber-500/40 cursor-pointer">
+                <i data-lucide="hourglass" class="w-3.5 h-3.5"></i>
+                <span id="bgTimerTime" class="font-digital text-sm">00:00</span>
+            </button>
+        </div>
+
+        <!-- Global Buddhist Era Date Pill (Shown in Stopwatch, Timer, Counter) + Wake Lock -->
+        <div class="flex items-center gap-2 sm:gap-3">
+            <div id="headerDatePill" class="hidden glass-btn px-3 py-1 rounded-full flex items-center gap-2 text-xs sm:text-sm">
+                <span id="globalDayOfWeek" class="font-prompt font-medium" style="color: var(--text-secondary);">วันพฤหัสบดีที่</span>
+                <span id="globalBuddhistDate" class="font-digital text-base sm:text-lg tracking-wider" style="color: var(--text-primary);">3/12/2569</span>
+            </div>
+
+            <button type="button" id="wakeLockBtn" onclick="toggleWakeLock()" title="เปิดหน้าจอค้างไว้ขณะตั้งโต๊ะ"
+                class="glass-btn px-2.5 sm:px-3 py-1.5 rounded-full text-xs flex items-center gap-1.5 cursor-pointer">
+                <i id="wakeLockIcon" data-lucide="sun" class="w-3.5 h-3.5"></i>
+                <span id="wakeLockText" class="hidden md:inline">จอค้าง: ปิด</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Interactive Stage -->
+    <main id="mainStage" onclick="handleStageClick(event)" class="flex-1 w-full flex flex-col items-center justify-center px-3 sm:px-8 text-center z-10 overflow-hidden">
+
+        <!-- ========================================================= -->
+        <!-- MODE 1: THAI WORD CLOCK (Prompt Font)                     -->
+        <!-- ========================================================= -->
+        <section id="view-word" class="mode-view w-full max-w-5xl flex flex-col items-center justify-center">
+            <!-- Period Badge & Thai Style Toggle -->
+            <div class="mb-3 sm:mb-5 flex items-center gap-2.5">
+                <div id="thaiPeriodBadge" class="px-4 py-1 rounded-full text-xs sm:text-base font-medium tracking-wide border"
+                     style="background: var(--surface-color); border-color: var(--surface-border); color: var(--text-secondary);">
+                    ช่วงบ่าย
+                </div>
+                <button type="button" onclick="toggleThaiStyle()" class="glass-btn px-3 py-1 rounded-full text-xs sm:text-sm font-prompt flex items-center gap-1.5 cursor-pointer">
+                    <i data-lucide="languages" class="w-3.5 h-3.5"></i>
+                    <span id="thaiStyleLabel">ภาษาพูดทั่วไป</span>
+                </button>
+            </div>
+
+            <!-- Thai Time Words -->
+            <div id="thaiTimeMain" class="font-prompt font-semibold word-glow leading-tight sm:leading-snug tracking-tight px-2 transition-all duration-300"
+                 style="font-size: clamp(2.1rem, 7.5vw, 6.2rem);">
+                บ่ายสามโมงสิบแปดนาที
+            </div>
+
+            <!-- Seconds Progress Bar -->
+            <div class="mt-4 sm:mt-6 flex items-center gap-3 opacity-85">
+                <span class="text-xs sm:text-sm font-prompt" style="color: var(--text-secondary);">วินาที</span>
+                <div class="w-32 sm:w-48 h-1.5 rounded-full overflow-hidden" style="background: var(--surface-color);">
+                    <div id="wordSecondsBar" class="h-full rounded-full transition-all duration-200" style="width: 0%; background-color: var(--accent-color);"></div>
+                </div>
+                <span id="wordSecondsText" class="font-digital text-lg sm:text-xl" style="color: var(--text-secondary);">00</span>
+            </div>
+
+            <!-- Buddhist Era Date Below Word Clock -->
+            <div class="mt-6 sm:mt-8 px-5 py-2 rounded-2xl border flex items-center justify-center gap-2.5 sm:gap-3"
+                 style="background: var(--surface-color); border-color: var(--surface-border);">
+                <span id="wordDayOfWeek" class="font-prompt text-base sm:text-xl font-medium" style="color: var(--text-secondary);">วันพฤหัสบดีที่</span>
+                <span id="wordBuddhistDate" class="font-digital text-2xl sm:text-3xl tracking-wider digital-glow" style="color: var(--text-primary);">3/12/2569</span>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MODE 2: DIGITAL 7-SEGMENT CLOCK (Digital7Mono Font)       -->
+        <!-- ========================================================= -->
+        <section id="view-digital" class="mode-view hidden w-full max-w-6xl flex flex-col items-center justify-center">
+            <!-- 12H / 24H Toggle & AM/PM Indicator -->
+            <div class="mb-3 sm:mb-4 flex items-center gap-3">
+                <button type="button" onclick="toggleHourFormat()" class="glass-btn px-3 py-1 rounded-full text-xs font-prompt flex items-center gap-1.5 cursor-pointer">
+                    <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
+                    <span id="hourFormatLabel">รูปแบบ 24 ชั่วโมง</span>
+                </button>
+                <span id="ampmBadge" class="hidden font-digital text-lg sm:text-2xl px-2.5 py-0.5 rounded-lg border"
+                      style="border-color: var(--surface-border); color: var(--accent-color);">PM</span>
+            </div>
+
+            <!-- Main 7-Segment Clock Digits -->
+            <div class="flex items-baseline justify-center font-digital digital-glow select-none leading-none">
+                <div class="segment-container" style="font-size: clamp(4.6rem, 21vw, 16.5rem);">
+                    <span class="segment-ghost" aria-hidden="true">88:88</span>
+                    <span class="segment-active flex items-baseline">
+                        <span id="digHours">15</span><span class="colon-blink mx-0.5 sm:mx-1">:</span><span id="digMinutes">18</span>
+                    </span>
+                </div>
+
+                <div class="segment-container ml-2 sm:ml-4 opacity-90" style="font-size: clamp(2.1rem, 8.2vw, 6.5rem);">
+                    <span class="segment-ghost" aria-hidden="true">88</span>
+                    <span id="digSeconds" class="segment-active">00</span>
+                </div>
+            </div>
+
+            <!-- Buddhist Era Date Below Digital Clock -->
+            <div class="mt-5 sm:mt-7 px-5 py-2 rounded-2xl border flex items-center justify-center gap-2.5 sm:gap-3"
+                 style="background: var(--surface-color); border-color: var(--surface-border);">
+                <span id="digDayOfWeek" class="font-prompt text-base sm:text-xl font-medium" style="color: var(--text-secondary);">วันพฤหัสบดีที่</span>
+                <span id="digBuddhistDate" class="font-digital text-2xl sm:text-3xl tracking-wider digital-glow" style="color: var(--text-primary);">3/12/2569</span>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MODE 3: STOPWATCH (Timestamp Persistent)                  -->
+        <!-- ========================================================= -->
+        <section id="view-stopwatch" class="mode-view hidden w-full max-w-4xl flex flex-col items-center justify-center">
+            <div class="mb-2 text-xs sm:text-sm font-prompt tracking-wider uppercase flex items-center gap-2" style="color: var(--text-secondary);">
+                <i data-lucide="timer" class="w-4 h-4"></i>
+                <span>โหมดจับเวลา (ทำงานต่อเนื่องแม้ปิดแอป)</span>
+            </div>
+
+            <!-- Main Stopwatch Display (HH:MM:SS.ms) -->
+            <div class="flex items-baseline justify-center font-digital digital-glow select-none leading-none my-2 sm:my-4">
+                <div class="segment-container" style="font-size: clamp(3.2rem, 14vw, 11.5rem);">
+                    <span id="swGhostMain" class="segment-ghost" aria-hidden="true">88:88:88</span>
+                    <span id="swMainText" class="segment-active">00:00:00</span>
+                </div>
+                <div class="segment-container ml-1.5 sm:ml-3 opacity-85" style="font-size: clamp(1.8rem, 6.5vw, 5.2rem);">
+                    <span class="segment-ghost" aria-hidden="true">.88</span>
+                    <span id="swMsText" class="segment-active">.00</span>
+                </div>
+            </div>
+
+            <!-- Stopwatch Action Buttons -->
+            <div class="flex items-center justify-center gap-3 sm:gap-4 mt-2 sm:mt-4">
+                <button type="button" id="swStartPauseBtn" onclick="toggleStopwatch()" class="primary-action-btn px-6 sm:px-8 py-3 rounded-2xl text-sm sm:text-base font-prompt flex items-center gap-2 shadow-lg cursor-pointer">
+                    <i id="swStartIcon" data-lucide="play" class="w-5 h-5"></i>
+                    <span id="swStartLabel">เริ่มจับเวลา</span>
+                </button>
+
+                <button type="button" id="swLapBtn" onclick="recordLap()" disabled class="glass-btn px-5 sm:px-6 py-3 rounded-2xl text-sm sm:text-base font-prompt flex items-center gap-2 disabled:opacity-35 cursor-pointer">
+                    <i data-lucide="flag" class="w-4 h-4"></i>
+                    <span>รอบ (Lap)</span>
+                </button>
+
+                <button type="button" id="swResetBtn" onclick="resetStopwatch()" class="glass-btn px-4 sm:px-5 py-3 rounded-2xl text-sm sm:text-base font-prompt flex items-center gap-2 cursor-pointer">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">รีเซ็ต</span>
+                </button>
+            </div>
+
+            <!-- Lap Records List -->
+            <div id="swLapsContainer" class="hidden w-full max-w-md mt-4 sm:mt-6 rounded-2xl border p-2.5 max-h-32 sm:max-h-40 overflow-y-auto custom-scroll"
+                 style="background: var(--surface-color); border-color: var(--surface-border);">
+                <div id="swLapsList" class="flex flex-col gap-1.5 text-xs sm:text-sm"></div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MODE 4: COUNTDOWN TIMER (Timestamp Persistent + Alarm)    -->
+        <!-- ========================================================= -->
+        <section id="view-timer" class="mode-view hidden w-full max-w-4xl flex flex-col items-center justify-center">
+            <!-- Header & Sound Toggle -->
+            <div class="mb-2 flex items-center gap-3">
+                <span class="text-xs sm:text-sm font-prompt tracking-wider flex items-center gap-1.5" style="color: var(--text-secondary);">
+                    <i data-lucide="hourglass" class="w-4 h-4"></i>
+                    <span>โหมดนับถอยหลัง</span>
+                </span>
+                <button type="button" onclick="toggleTimerSound()" class="glass-btn px-2.5 py-1 rounded-full text-xs font-prompt flex items-center gap-1.5 cursor-pointer">
+                    <i id="timerSoundIcon" data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                    <span id="timerSoundLabel">เสียงเตือน: เปิด</span>
+                </button>
+            </div>
+
+            <!-- Completed / Missed Alert Banner -->
+            <div id="timerAlertBanner" class="hidden mb-3 px-4 py-2 rounded-2xl bg-red-500/20 border border-red-500/50 text-red-300 text-xs sm:text-sm font-prompt flex items-center gap-2">
+                <i data-lucide="bell-ring" class="w-4 h-4 text-red-400"></i>
+                <span id="timerAlertText">หมดเวลาแล้ว!</span>
+                <button type="button" onclick="stopAlarm()" class="ml-2 px-2.5 py-0.5 rounded-lg bg-red-500 text-white text-xs font-semibold cursor-pointer">ปิดเสียง</button>
+            </div>
+
+            <!-- Countdown Big Digital Display -->
+            <div class="flex items-baseline justify-center font-digital digital-glow select-none leading-none my-1 sm:my-3">
+                <div class="segment-container" style="font-size: clamp(3.8rem, 17vw, 13.5rem);">
+                    <span class="segment-ghost" aria-hidden="true">88:88:88</span>
+                    <span id="tmMainText" class="segment-active">00:05:00</span>
+                </div>
+            </div>
+
+            <!-- Linear Progress Bar -->
+            <div class="w-full max-w-lg h-2 rounded-full overflow-hidden mb-4 sm:mb-5" style="background: var(--surface-color);">
+                <div id="tmProgressBar" class="h-full rounded-full transition-all duration-200" style="width: 100%; background-color: var(--accent-color);"></div>
+            </div>
+
+            <!-- Setup Panel (Quick Presets + Custom H:M:S) -->
+            <div id="tmSetupPanel" class="w-full max-w-2xl flex flex-col items-center gap-3 mb-4">
+                <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+                    <button type="button" onclick="setTimerPreset(60)" class="glass-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-prompt cursor-pointer">1 นาที</button>
+                    <button type="button" onclick="setTimerPreset(180)" class="glass-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-prompt cursor-pointer">3 นาที</button>
+                    <button type="button" onclick="setTimerPreset(300)" class="glass-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-prompt cursor-pointer">5 นาที</button>
+                    <button type="button" onclick="setTimerPreset(600)" class="glass-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-prompt cursor-pointer">10 นาที</button>
+                    <button type="button" onclick="setTimerPreset(900)" class="glass-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-prompt cursor-pointer">15 นาที</button>
+                    <button type="button" onclick="setTimerPreset(1500)" class="glass-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-prompt cursor-pointer">25 นาที</button>
+                    <button type="button" onclick="setTimerPreset(1800)" class="glass-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-prompt cursor-pointer">30 นาที</button>
+                    <button type="button" onclick="setTimerPreset(3600)" class="glass-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-prompt cursor-pointer">60 นาที</button>
+                </div>
+
+                <!-- Custom H : M : S Inputs -->
+                <div class="flex items-center justify-center gap-2 text-xs sm:text-sm font-prompt">
+                    <div class="flex items-center gap-1 glass-btn px-2.5 py-1.5 rounded-xl">
+                        <input id="inputHours" type="number" min="0" max="99" value="0" onchange="applyCustomTimerInput()"
+                               class="w-9 bg-transparent text-center font-digital text-lg focus:outline-none" style="color: var(--text-primary);">
+                        <span style="color: var(--text-secondary);">ชม.</span>
+                    </div>
+                    <span>:</span>
+                    <div class="flex items-center gap-1 glass-btn px-2.5 py-1.5 rounded-xl">
+                        <input id="inputMinutes" type="number" min="0" max="59" value="5" onchange="applyCustomTimerInput()"
+                               class="w-9 bg-transparent text-center font-digital text-lg focus:outline-none" style="color: var(--text-primary);">
+                        <span style="color: var(--text-secondary);">นาที</span>
+                    </div>
+                    <span>:</span>
+                    <div class="flex items-center gap-1 glass-btn px-2.5 py-1.5 rounded-xl">
+                        <input id="inputSeconds" type="number" min="0" max="59" value="0" onchange="applyCustomTimerInput()"
+                               class="w-9 bg-transparent text-center font-digital text-lg focus:outline-none" style="color: var(--text-primary);">
+                        <span style="color: var(--text-secondary);">วิ</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Timer Action Controls -->
+            <div class="flex items-center justify-center gap-3 sm:gap-4">
+                <button type="button" id="tmStartPauseBtn" onclick="toggleTimer()" class="primary-action-btn px-6 sm:px-8 py-3 rounded-2xl text-sm sm:text-base font-prompt flex items-center gap-2 shadow-lg cursor-pointer">
+                    <i id="tmStartIcon" data-lucide="play" class="w-5 h-5"></i>
+                    <span id="tmStartLabel">เริ่มนับถอยหลัง</span>
+                </button>
+
+                <button type="button" onclick="resetTimer()" class="glass-btn px-5 py-3 rounded-2xl text-sm sm:text-base font-prompt flex items-center gap-2 cursor-pointer">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span>รีเซ็ต</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MODE 5: DIGITAL COUNTER (Zero-Padded + Symmetrical)       -->
+        <!-- ========================================================= -->
+        <section id="view-counter" class="mode-view hidden w-full max-w-4xl flex flex-col items-center justify-center">
+            <!-- Top Step & Target Controls -->
+            <div class="mb-3 sm:mb-4 flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm font-prompt">
+                <div class="glass-btn px-3 py-1.5 rounded-full flex items-center gap-1.5">
+                    <span style="color: var(--text-secondary);">เพิ่มทีละ:</span>
+                    <button type="button" onclick="setCounterStep(1)" class="step-btn px-2.5 py-0.5 rounded-lg font-semibold cursor-pointer" data-step="1">+1</button>
+                    <button type="button" onclick="setCounterStep(5)" class="step-btn px-2.5 py-0.5 rounded-lg font-semibold cursor-pointer" data-step="5">+5</button>
+                    <button type="button" onclick="setCounterStep(10)" class="step-btn px-2.5 py-0.5 rounded-lg font-semibold cursor-pointer" data-step="10">+10</button>
+                    <input id="customStepInput" type="number" min="1" max="9999" placeholder="กำหนดเอง" oninput="setCustomCounterStep(this.value)"
+                           class="w-16 bg-transparent border-b text-center text-xs focus:outline-none" style="border-color: var(--surface-border); color: var(--text-primary);">
+                </div>
+
+                <div class="glass-btn px-3 py-1.5 rounded-full flex items-center gap-1.5">
+                    <span style="color: var(--text-secondary);">เป้าหมาย:</span>
+                    <input id="counterTargetInput" type="number" min="0" placeholder="ไม่ระบุ" oninput="setCounterTarget(this.value)"
+                           class="w-16 bg-transparent border-b text-center font-digital text-base focus:outline-none" style="border-color: var(--surface-border); color: var(--text-primary);">
+                </div>
+            </div>
+
+            <!-- Symmetrical Counter Readout flanked by - and + Controls -->
+            <div class="w-full flex items-center justify-center gap-3 sm:gap-8 my-1 sm:my-2">
+                <!-- Left Decrement Button -->
+                <button type="button" onclick="decrementCounter(event)" aria-label="ลดจำนวน"
+                        class="glass-btn w-14 h-14 sm:w-20 sm:h-20 rounded-2xl sm:rounded-3xl flex flex-col items-center justify-center shadow-lg cursor-pointer shrink-0">
+                    <i data-lucide="minus" class="w-6 h-6 sm:w-8 sm:h-8"></i>
+                    <span id="sideDecLabel" class="font-digital text-xs sm:text-sm opacity-75 mt-0.5">-1</span>
+                </button>
+
+                <!-- Center Tappable Zero-Padded 7-Segment Counter Display -->
+                <div role="button" tabindex="0" onclick="incrementCounter(event)" title="แตะเพื่อบวกเพิ่ม"
+                     class="cursor-pointer active:scale-95 transition-transform duration-100 px-4 sm:px-8 py-2 rounded-3xl flex flex-col items-center justify-center">
+                    <div class="segment-container font-digital digital-glow leading-none" style="font-size: clamp(4.2rem, 19vw, 14.5rem);">
+                        <span id="counterGhostDisplay" class="segment-ghost" aria-hidden="true">8888</span>
+                        <span id="counterValueDisplay" class="segment-active">0000</span>
+                    </div>
+                    <span class="text-xs sm:text-sm font-prompt opacity-60 mt-2" style="color: var(--text-secondary);">
+                        แตะที่ตัวเลขเพื่อบวกเพิ่ม (<span id="counterTapStepHint">+1</span>)
+                    </span>
+                </div>
+
+                <!-- Right Increment Button -->
+                <button type="button" onclick="incrementCounter(event)" aria-label="เพิ่มจำนวน"
+                        class="primary-action-btn w-14 h-14 sm:w-20 sm:h-20 rounded-2xl sm:rounded-3xl flex flex-col items-center justify-center shadow-lg cursor-pointer shrink-0">
+                    <i data-lucide="plus" class="w-6 h-6 sm:w-8 sm:h-8"></i>
+                    <span id="sideIncLabel" class="font-digital text-xs sm:text-sm opacity-85 mt-0.5">+1</span>
+                </button>
+            </div>
+
+            <!-- Target Progress Bar (Visible when Target > 0) -->
+            <div id="counterTargetBarWrap" class="hidden w-full max-w-md mt-2 mb-3">
+                <div class="flex justify-between text-xs font-prompt mb-1" style="color: var(--text-secondary);">
+                    <span id="counterTargetStatus">ความคืบหน้า</span>
+                    <span id="counterTargetPercent" class="font-digital text-sm">0%</span>
+                </div>
+                <div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--surface-color);">
+                    <div id="counterTargetBar" class="h-full rounded-full transition-all duration-200" style="width: 0%; background-color: var(--accent-color);"></div>
+                </div>
+            </div>
+
+            <!-- Bottom Reset Action Button (2-step safe confirmation) -->
+            <div class="flex items-center justify-center mt-3">
+                <button type="button" id="counterResetBtn" onclick="handleCounterReset(event)" class="glass-btn px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-prompt flex items-center gap-2 cursor-pointer">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span id="counterResetLabel">รีเซ็ตเป็น 0000</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Floating Dock: 5 Mode Switcher + Theme + Fullscreen -->
+    <footer class="ui-auto-hide ui-auto-hide-bottom w-full max-w-5xl px-3 pb-3 sm:pb-6 flex flex-col lg:flex-row items-center justify-center gap-2.5 z-30">
+        <!-- 5 Modes Switcher Bar -->
+        <nav class="glass-btn p-1.5 rounded-2xl flex items-center justify-center gap-1 shadow-xl overflow-x-auto max-w-full">
+            <button type="button" onclick="setMode('word')" data-mode-btn="word"
+                class="mode-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-prompt transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer opacity-75 hover:opacity-100">
+                <i data-lucide="message-square-text" class="w-4 h-4"></i>
+                <span>คำไทย</span>
+            </button>
+
+            <button type="button" onclick="setMode('digital')" data-mode-btn="digital"
+                class="mode-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-prompt transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer opacity-75 hover:opacity-100">
+                <i data-lucide="clock" class="w-4 h-4"></i>
+                <span>ดิจิตอล</span>
+            </button>
+
+            <button type="button" onclick="setMode('stopwatch')" data-mode-btn="stopwatch"
+                class="mode-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-prompt transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer opacity-75 hover:opacity-100">
+                <i data-lucide="timer" class="w-4 h-4"></i>
+                <span>จับเวลา</span>
+            </button>
+
+            <button type="button" onclick="setMode('timer')" data-mode-btn="timer"
+                class="mode-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-prompt transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer opacity-75 hover:opacity-100">
+                <i data-lucide="hourglass" class="w-4 h-4"></i>
+                <span>นับถอยหลัง</span>
+            </button>
+
+            <button type="button" onclick="setMode('counter')" data-mode-btn="counter"
+                class="mode-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-prompt transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer opacity-75 hover:opacity-100">
+                <i data-lucide="hash" class="w-4 h-4"></i>
+                <span>นับจำนวน</span>
+            </button>
+        </nav>
+
+        <!-- Theme Color Dots & Fullscreen Controls -->
+        <div class="flex items-center gap-2">
+            <div class="glass-btn px-3 py-2 rounded-2xl flex items-center gap-2 shadow-lg" title="เปลี่ยนธีมสี">
+                <button type="button" onclick="setTheme('oled')" aria-label="ธีมมืด OLED"
+                    class="theme-dot w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-black border border-white/60 transition-transform hover:scale-110 cursor-pointer" data-theme-btn="oled"></button>
+                <button type="button" onclick="setTheme('green')" aria-label="ธีม LED เขียว"
+                    class="theme-dot w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-green-500 transition-transform hover:scale-110 cursor-pointer" data-theme-btn="green"></button>
+                <button type="button" onclick="setTheme('amber')" aria-label="ธีม LED ส้ม"
+                    class="theme-dot w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-amber-400 transition-transform hover:scale-110 cursor-pointer" data-theme-btn="amber"></button>
+                <button type="button" onclick="setTheme('cyan')" aria-label="ธีม LED ฟ้า"
+                    class="theme-dot w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-sky-400 transition-transform hover:scale-110 cursor-pointer" data-theme-btn="cyan"></button>
+                <button type="button" onclick="setTheme('light')" aria-label="ธีมสว่างมินิมอล"
+                    class="theme-dot w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-slate-100 border border-slate-400 transition-transform hover:scale-110 cursor-pointer" data-theme-btn="light"></button>
+            </div>
+
+            <button type="button" id="fullscreenBtn" onclick="toggleFullscreen()" title="ขยายเต็มหน้าจอ (F)"
+                class="glass-btn p-2.5 sm:px-3.5 sm:py-2 rounded-2xl flex items-center gap-1.5 text-xs sm:text-sm font-medium shadow-lg cursor-pointer">
+                <i id="fullscreenIcon" data-lucide="maximize" class="w-4 h-4"></i>
+                <span id="fullscreenText" class="hidden sm:inline">เต็มจอ</span>
+            </button>
+        </div>
+    </footer>
+
+    <!-- Toast Notification Banner -->
+    <div id="toastMsg" class="fixed top-14 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full text-xs sm:text-sm font-prompt opacity-0 pointer-events-none transition-opacity duration-300 z-50 shadow-2xl"
+         style="background: var(--text-primary); color: var(--bg-color);">
+        แจ้งเตือน
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. CONSTANTS & SAFE SCHEMA-VALIDATED STATE MANAGEMENT
+        // =========================================================================
+        const STORAGE_KEY = 'thai_desk_clock_state_v2';
+        const VALID_MODES = ['word', 'digital', 'stopwatch', 'timer', 'counter'];
+        const VALID_THEMES = ['oled', 'green', 'amber', 'cyan', 'light'];
+        const THAI_DAYS = [
+            'วันอาทิตย์ที่',
+            'วันจันทร์ที่',
+            'วันอังคารที่',
+            'วันพุธที่',
+            'วันพฤหัสบดีที่',
+            'วันศุกร์ที่',
+            'วันเสาร์ที่'
+        ];
+
+        function createDefaultState() {
+            return {
+                mode: 'word',
+                theme: 'oled',
+                is24Hour: true,
+                thaiFormal24: false,
+                stopwatch: {
+                    isRunning: false,
+                    startTime: null,
+                    accumulatedTime: 0,
+                    laps: []
+                },
+                timer: {
+                    isRunning: false,
+                    durationMs: 300000, // Default 5 minutes
+                    remainingMs: 300000,
+                    endTime: null,
+                    soundEnabled: true
+                },
+                counter: {
+                    value: 0,
+                    step: 1,
+                    target: 0
+                }
+            };
+        }
+
+        function sanitizeNumber(val, fallback, min = -Infinity, max = Infinity) {
+            const num = Number(val);
+            if (!Number.isFinite(num)) return fallback;
+            return Math.min(max, Math.max(min, num));
+        }
+
+        function loadState() {
+            const defaults = createDefaultState();
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return defaults;
+                const parsed = JSON.parse(raw);
+                if (!parsed || typeof parsed !== 'object') {
+                    localStorage.removeItem(STORAGE_KEY);
+                    return defaults;
+                }
+
+                // Validate root settings
+                const mode = VALID_MODES.includes(parsed.mode) ? parsed.mode : defaults.mode;
+                const theme = VALID_THEMES.includes(parsed.theme) ? parsed.theme : defaults.theme;
+                const is24Hour = typeof parsed.is24Hour === 'boolean' ? parsed.is24Hour : defaults.is24Hour;
+                const thaiFormal24 = typeof parsed.thaiFormal24 === 'boolean' ? parsed.thaiFormal24 : defaults.thaiFormal24;
+
+                // Validate Stopwatch
+                const rawSw = parsed.stopwatch && typeof parsed.stopwatch === 'object' ? parsed.stopwatch : {};
+                const swAccumulated = sanitizeNumber(rawSw.accumulatedTime, 0, 0);
+                const swStart = rawSw.startTime !== null && Number.isFinite(Number(rawSw.startTime)) ? Number(rawSw.startTime) : null;
+                const swRunning = Boolean(rawSw.isRunning && swStart !== null);
+                const swLaps = Array.isArray(rawSw.laps)
+                    ? rawSw.laps
+                        .filter(item => item && Number.isFinite(Number(item.totalMs)) && Number.isFinite(Number(item.lapMs)))
+                        .slice(0, 100)
+                        .map(item => ({
+                            totalMs: Math.max(0, Number(item.totalMs)),
+                            lapMs: Math.max(0, Number(item.lapMs))
+                        }))
+                    : [];
+
+                // Validate Timer
+                const rawTm = parsed.timer && typeof parsed.timer === 'object' ? parsed.timer : {};
+                const tmDuration = sanitizeNumber(rawTm.durationMs, 300000, 1000, 359999000);
+                const tmRemaining = sanitizeNumber(rawTm.remainingMs, tmDuration, 0, tmDuration);
+                const tmEnd = rawTm.endTime !== null && Number.isFinite(Number(rawTm.endTime)) ? Number(rawTm.endTime) : null;
+                const tmRunning = Boolean(rawTm.isRunning && tmEnd !== null);
+                const tmSound = typeof rawTm.soundEnabled === 'boolean' ? rawTm.soundEnabled : true;
+
+                // Validate Counter
+                const rawCnt = parsed.counter && typeof parsed.counter === 'object' ? parsed.counter : {};
+                const cntValue = Math.floor(sanitizeNumber(rawCnt.value, 0, 0, 999999999));
+                const cntStep = Math.floor(sanitizeNumber(rawCnt.step, 1, 1, 99999));
+                const cntTarget = Math.floor(sanitizeNumber(rawCnt.target, 0, 0, 999999999));
+
+                return {
+                    mode,
+                    theme,
+                    is24Hour,
+                    thaiFormal24,
+                    stopwatch: {
+                        isRunning: swRunning,
+                        startTime: swRunning ? swStart : null,
+                        accumulatedTime: swAccumulated,
+                        laps: swLaps
+                    },
+                    timer: {
+                        isRunning: tmRunning,
+                        durationMs: tmDuration,
+                        remainingMs: tmRemaining,
+                        endTime: tmRunning ? tmEnd : null,
+                        soundEnabled: tmSound
+                    },
+                    counter: {
+                        value: cntValue,
+                        step: cntStep,
+                        target: cntTarget
+                    }
+                };
+            } catch (err) {
+                // Corrupt JSON or blocked storage: wipe cleanly and fall back
+                try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+                return defaults;
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (err) {
+                // Ignore storage quota or private-mode errors safely
+            }
+        }
+
+        let appState = loadState();
+        let lastThaiTimeString = '';
+        let idleTimer = null;
+        let wakeLock = null;
+        let alarmInterval = null;
+        let audioCtx = null;
+        let isConfirmingCounterReset = false;
+        let counterResetConfirmTimeout = null;
+        let lastCounterClickAt = 0;
+
+        // =========================================================================
+        // 2. THAI NUMBER & TIME-TO-WORDS CONVERSION ENGINE
+        // =========================================================================
+        function numberToThaiWords(num) {
+            const n = Math.floor(Math.max(0, Math.min(59, Number(num) || 0)));
+            const digits = ['', 'หนึ่ง', 'สอง', 'สาม', 'สี่', 'ห้า', 'หก', 'เจ็ด', 'แปด', 'เก้า'];
+            if (n === 0) return 'ศูนย์';
+            if (n < 10) return digits[n];
+
+            const tens = Math.floor(n / 10);
+            const ones = n % 10;
+            let result = '';
+
+            if (tens === 1) result = 'สิบ';
+            else if (tens === 2) result = 'ยี่สิบ';
+            else result = digits[tens] + 'สิบ';
+
+            if (ones === 1) result += 'เอ็ด';
+            else if (ones > 1) result += digits[ones];
+
+            return result;
+        }
+
+        function getThaiTimeExpression(hours24, minutes, formal24 = false) {
+            const h = Math.floor(Number(hours24) || 0) % 24;
+            const m = Math.floor(Number(minutes) || 0) % 60;
+
+            let period = '';
+            if (h >= 0 && h <= 5) period = 'ช่วงเช้ามืด';
+            else if (h >= 6 && h <= 11) period = 'ช่วงเช้า';
+            else if (h === 12) period = 'ช่วงเที่ยง';
+            else if (h >= 13 && h <= 15) period = 'ช่วงบ่าย';
+            else if (h >= 16 && h <= 18) period = 'ช่วงเย็น';
+            else period = 'ช่วงค่ำ / กลางคืน';
+
+            // Formal 24-Hour Thai Format (e.g., สิบห้านาฬิกาสิบแปดนาที)
+            if (formal24) {
+                const hourPart = `${numberToThaiWords(h)}นาฬิกา`;
+                if (m === 0) return { text: `${hourPart}ตรง`, period };
+                if (m === 30) return { text: `${hourPart}ครึ่ง`, period };
+                return { text: `${hourPart}${numberToThaiWords(m)}นาที`, period };
+            }
+
+            // Colloquial Natural Thai Time Format
+            let hourPhrase = '';
+            if (h === 0) {
+                hourPhrase = 'เที่ยงคืน';
+            } else if (h >= 1 && h <= 5) {
+                hourPhrase = `ตี${numberToThaiWords(h)}`;
+            } else if (h >= 6 && h <= 11) {
+                hourPhrase = `${numberToThaiWords(h)}โมงเช้า`;
+            } else if (h === 12) {
+                hourPhrase = 'เที่ยง';
+            } else if (h === 13) {
+                hourPhrase = 'บ่ายโมง';
+            } else if (h >= 14 && h <= 15) {
+                hourPhrase = `บ่าย${numberToThaiWords(h - 12)}โมง`;
+            } else if (h >= 16 && h <= 18) {
+                hourPhrase = `${numberToThaiWords(h - 12)}โมงเย็น`;
+            } else {
+                hourPhrase = `${numberToThaiWords(h - 18)}ทุ่ม`;
+            }
+
+            let timeText = '';
+            if (m === 0) {
+                timeText = (h === 0) ? 'เที่ยงคืน' : `${hourPhrase}ตรง`;
+            } else if (m === 30) {
+                timeText = `${hourPhrase}ครึ่ง`;
+            } else {
+                timeText = `${hourPhrase}${numberToThaiWords(m)}นาที`;
+            }
+
+            return { text: timeText, period };
+        }
+
+        function toggleThaiStyle() {
+            appState.thaiFormal24 = !appState.thaiFormal24;
+            saveState();
+            lastThaiTimeString = ''; // Force immediate text refresh
+            updateThaiStyleUI();
+            masterTick();
+            resetIdleTimer();
+        }
+
+        function updateThaiStyleUI() {
+            const label = document.getElementById('thaiStyleLabel');
+            if (label) {
+                label.textContent = appState.thaiFormal24 ? 'แบบ 24 นาฬิกา' : 'ภาษาพูดทั่วไป';
+            }
+        }
+
+        // =========================================================================
+        // 3. STOPWATCH ENGINE (TIMESTAMP PERSISTENT)
+        // =========================================================================
+        function getStopwatchElapsedMs() {
+            const sw = appState.stopwatch;
+            if (sw.isRunning && sw.startTime !== null) {
+                return Math.max(0, sw.accumulatedTime + (Date.now() - sw.startTime));
+            }
+            return Math.max(0, sw.accumulatedTime);
+        }
+
+        function formatStopwatch(ms) {
+            const safeMs = Math.max(0, Math.floor(Number(ms) || 0));
+            const totalSeconds = Math.floor(safeMs / 1000);
+            const centiseconds = Math.floor((safeMs % 1000) / 10);
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+            const pad = (n) => String(n).padStart(2, '0');
+
+            return {
+                main: `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`,
+                ms: `.${pad(centiseconds)}`,
+                compact: hours > 0 ? `${pad(hours)}:${pad(minutes)}:${pad(seconds)}` : `${pad(minutes)}:${pad(seconds)}`
+            };
+        }
+
+        function toggleStopwatch() {
+            const sw = appState.stopwatch;
+            if (sw.isRunning) {
+                sw.accumulatedTime = getStopwatchElapsedMs();
+                sw.isRunning = false;
+                sw.startTime = null;
+            } else {
+                sw.startTime = Date.now();
+                sw.isRunning = true;
+            }
+            saveState();
+            updateStopwatchButtons();
+            resetIdleTimer();
+        }
+
+        function recordLap() {
+            const sw = appState.stopwatch;
+            if (!sw.isRunning) return;
+            const currentTotal = getStopwatchElapsedMs();
+            const prevTotal = sw.laps.length > 0 ? sw.laps[0].totalMs : 0;
+            const lapDuration = Math.max(0, currentTotal - prevTotal);
+
+            sw.laps.unshift({
+                totalMs: currentTotal,
+                lapMs: lapDuration
+            });
+            if (sw.laps.length > 100) sw.laps.pop();
+
+            saveState();
+            renderStopwatchLaps();
+            resetIdleTimer();
+        }
+
+        function resetStopwatch() {
+            appState.stopwatch = {
+                isRunning: false,
+                startTime: null,
+                accumulatedTime: 0,
+                laps: []
+            };
+            saveState();
+            updateStopwatchButtons();
+            renderStopwatchLaps();
+            masterTick();
+            resetIdleTimer();
+        }
+
+        function updateStopwatchButtons() {
+            const sw = appState.stopwatch;
+            const startLabel = document.getElementById('swStartLabel');
+            const startIcon = document.getElementById('swStartIcon');
+            const lapBtn = document.getElementById('swLapBtn');
+
+            if (sw.isRunning) {
+                startLabel.textContent = 'หยุดชั่วคราว';
+                startIcon.setAttribute('data-lucide', 'pause');
+                lapBtn.disabled = false;
+            } else {
+                startLabel.textContent = sw.accumulatedTime > 0 ? 'จับเวลาต่อ' : 'เริ่มจับเวลา';
+                startIcon.setAttribute('data-lucide', 'play');
+                lapBtn.disabled = true;
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function renderStopwatchLaps() {
+            const laps = appState.stopwatch.laps;
+            const container = document.getElementById('swLapsContainer');
+            const list = document.getElementById('swLapsList');
+
+            if (!laps || laps.length === 0) {
+                container.classList.add('hidden');
+                list.innerHTML = '';
+                return;
+            }
+
+            container.classList.remove('hidden');
+            list.innerHTML = laps.map((lap, idx) => {
+                const lapNum = String(laps.length - idx).padStart(2, '0');
+                const lapFmt = formatStopwatch(lap.lapMs);
+                const totFmt = formatStopwatch(lap.totalMs);
+                return `
+                    <div class="flex items-center justify-between px-3 py-1.5 rounded-xl border" style="border-color: var(--surface-border);">
+                        <span class="font-prompt opacity-75">รอบ ${lapNum}</span>
+                        <span class="font-digital text-base" style="color: var(--accent-color);">+${lapFmt.main}${lapFmt.ms}</span>
+                        <span class="font-digital text-base opacity-85">${totFmt.main}${totFmt.ms}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 4. COUNTDOWN TIMER ENGINE (TIMESTAMP PERSISTENT + WEB AUDIO ALARM)
+        // =========================================================================
+        function getTimerRemainingMs() {
+            const tm = appState.timer;
+            if (tm.isRunning && tm.endTime !== null) {
+                return Math.max(0, tm.endTime - Date.now());
+            }
+            return Math.max(0, tm.remainingMs);
+        }
+
+        function formatCountdown(ms) {
+            const totalSec = Math.ceil(Math.max(0, Number(ms) || 0) / 1000);
+            const hours = Math.floor(totalSec / 3600);
+            const minutes = Math.floor((totalSec % 3600) / 60);
+            const seconds = totalSec % 60;
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+        }
+
+        function setTimerPreset(seconds) {
+            stopAlarm();
+            const ms = Math.max(1000, Math.floor(Number(seconds) || 60) * 1000);
+            appState.timer.isRunning = false;
+            appState.timer.endTime = null;
+            appState.timer.durationMs = ms;
+            appState.timer.remainingMs = ms;
+            saveState();
+            syncTimerInputsFromDuration(ms);
+            updateTimerUI();
+            masterTick();
+            resetIdleTimer();
+        }
+
+        function applyCustomTimerInput() {
+            stopAlarm();
+            const h = Math.floor(sanitizeNumber(document.getElementById('inputHours').value, 0, 0, 99));
+            const m = Math.floor(sanitizeNumber(document.getElementById('inputMinutes').value, 0, 0, 59));
+            const s = Math.floor(sanitizeNumber(document.getElementById('inputSeconds').value, 0, 0, 59));
+
+            document.getElementById('inputHours').value = h;
+            document.getElementById('inputMinutes').value = m;
+            document.getElementById('inputSeconds').value = s;
+
+            const totalMs = ((h * 3600) + (m * 60) + s) * 1000;
+            const validMs = totalMs > 0 ? totalMs : 60000;
+
+            appState.timer.isRunning = false;
+            appState.timer.endTime = null;
+            appState.timer.durationMs = validMs;
+            appState.timer.remainingMs = validMs;
+            saveState();
+            updateTimerUI();
+            masterTick();
+        }
+
+        function syncTimerInputsFromDuration(ms) {
+            const totalSec = Math.floor(Math.max(0, Number(ms) || 0) / 1000);
+            document.getElementById('inputHours').value = Math.floor(totalSec / 3600);
+            document.getElementById('inputMinutes').value = Math.floor((totalSec % 3600) / 60);
+            document.getElementById('inputSeconds').value = totalSec % 60;
+        }
+
+        function toggleTimer() {
+            stopAlarm();
+            const tm = appState.timer;
+
+            if (tm.isRunning) {
+                tm.remainingMs = getTimerRemainingMs();
+                tm.isRunning = false;
+                tm.endTime = null;
+            } else {
+                // Unlock Web Audio context on direct user click
+                initAudioContext();
+                if (tm.remainingMs <= 0) {
+                    tm.remainingMs = tm.durationMs > 0 ? tm.durationMs : 60000;
+                }
+                tm.endTime = Date.now() + tm.remainingMs;
+                tm.isRunning = true;
+            }
+            saveState();
+            updateTimerUI();
+            resetIdleTimer();
+        }
+
+        function resetTimer() {
+            stopAlarm();
+            const tm = appState.timer;
+            tm.isRunning = false;
+            tm.endTime = null;
+            tm.remainingMs = tm.durationMs > 0 ? tm.durationMs : 300000;
+            saveState();
+            updateTimerUI();
+            masterTick();
+            resetIdleTimer();
+        }
+
+        function toggleTimerSound() {
+            appState.timer.soundEnabled = !appState.timer.soundEnabled;
+            saveState();
+            updateTimerSoundUI();
+            if (!appState.timer.soundEnabled) {
+                clearInterval(alarmInterval);
+                alarmInterval = null;
+            }
+        }
+
+        function updateTimerSoundUI() {
+            const enabled = appState.timer.soundEnabled;
+            document.getElementById('timerSoundLabel').textContent = enabled ? 'เสียงเตือน: เปิด' : 'เสียงเตือน: ปิด';
+            document.getElementById('timerSoundIcon').setAttribute('data-lucide', enabled ? 'volume-2' : 'volume-x');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function initAudioContext() {
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                if (!audioCtx) audioCtx = new AudioContextClass();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+            } catch (_) {}
+        }
+
+        function playGentleChime() {
+            if (!appState.timer.soundEnabled) return;
+            try {
+                initAudioContext();
+                if (!audioCtx) return;
+
+                const now = audioCtx.currentTime;
+                const notes = [587.33, 880.0]; // D5 -> A5 soft chime
+                notes.forEach((freq, i) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + i * 0.18);
+
+                    gain.gain.setValueAtTime(0.001, now + i * 0.18);
+                    gain.gain.exponentialRampToValueAtTime(0.18, now + i * 0.18 + 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.18 + 0.75);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + i * 0.18);
+                    osc.stop(now + i * 0.18 + 0.8);
+                });
+            } catch (_) {}
+        }
+
+        function triggerTimerFinished(finishedAtTimestamp) {
+            const tm = appState.timer;
+            tm.isRunning = false;
+            tm.remainingMs = 0;
+            tm.endTime = null;
+            saveState();
+            updateTimerUI();
+
+            // Format exact time when timer completed
+            const d = new Date(finishedAtTimestamp || Date.now());
+            const pad = (n) => String(n).padStart(2, '0');
+            const timeStr = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+
+            const banner = document.getElementById('timerAlertBanner');
+            const alertText = document.getElementById('timerAlertText');
+            alertText.textContent = `หมดเวลาแล้ว! (ครบกำหนดเมื่อ ${timeStr} น.)`;
+            banner.classList.remove('hidden');
+            document.body.classList.add('alarm-ringing');
+
+            // Automatically switch to timer mode if completed in background
+            if (appState.mode !== 'timer') {
+                setMode('timer');
+            }
+
+            playGentleChime();
+            clearInterval(alarmInterval);
+            alarmInterval = setInterval(playGentleChime, 2200);
+        }
+
+        function stopAlarm() {
+            clearInterval(alarmInterval);
+            alarmInterval = null;
+            document.body.classList.remove('alarm-ringing');
+            document.getElementById('timerAlertBanner').classList.add('hidden');
+        }
+
+        function updateTimerUI() {
+            const tm = appState.timer;
+            const startLabel = document.getElementById('tmStartLabel');
+            const startIcon = document.getElementById('tmStartIcon');
+            const setupPanel = document.getElementById('tmSetupPanel');
+
+            if (tm.isRunning) {
+                startLabel.textContent = 'หยุดชั่วคราว';
+                startIcon.setAttribute('data-lucide', 'pause');
+                setupPanel.classList.add('opacity-40', 'pointer-events-none');
+            } else {
+                startLabel.textContent = (tm.remainingMs > 0 && tm.remainingMs < tm.durationMs) ? 'นับถอยหลังต่อ' : 'เริ่มนับถอยหลัง';
+                startIcon.setAttribute('data-lucide', 'play');
+                setupPanel.classList.remove('opacity-40', 'pointer-events-none');
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        // =========================================================================
+        // 5. COUNTER ENGINE (ZERO-PADDED 4-DIGIT ALIGNMENT + DEBOUNCED CLICK)
+        // =========================================================================
+        function sanitizeCounterState() {
+            const c = appState.counter;
+            c.value = Math.floor(sanitizeNumber(c.value, 0, 0, 999999999));
+            c.step = Math.floor(sanitizeNumber(c.step, 1, 1, 99999));
+            c.target = Math.floor(sanitizeNumber(c.target, 0, 0, 999999999));
+        }
+
+        function formatCounterDigits(val) {
+            const safeVal = Math.max(0, Math.floor(Number(val) || 0));
+            const rawStr = String(safeVal);
+            const padLength = Math.max(4, rawStr.length);
+            return {
+                display: rawStr.padStart(padLength, '0'),
+                ghost: '8'.repeat(padLength)
+            };
+        }
+
+        function canProcessCounterClick() {
+            const now = Date.now();
+            if (now - lastCounterClickAt < 70) return false;
+            lastCounterClickAt = now;
+            return true;
+        }
+
+        function incrementCounter(e) {
+            if (e) e.stopPropagation();
+            if (!canProcessCounterClick()) return;
+            sanitizeCounterState();
+            appState.counter.value += appState.counter.step;
+            saveState();
+            updateCounterUI();
+            resetIdleTimer();
+        }
+
+        function decrementCounter(e) {
+            if (e) e.stopPropagation();
+            if (!canProcessCounterClick()) return;
+            sanitizeCounterState();
+            appState.counter.value = Math.max(0, appState.counter.value - appState.counter.step);
+            saveState();
+            updateCounterUI();
+            resetIdleTimer();
+        }
+
+        function setCounterStep(stepVal) {
+            const parsed = Math.floor(Number(stepVal));
+            appState.counter.step = (Number.isFinite(parsed) && parsed >= 1) ? parsed : 1;
+            document.getElementById('customStepInput').value = '';
+            saveState();
+            updateCounterUI();
+            resetIdleTimer();
+        }
+
+        function setCustomCounterStep(val) {
+            if (val === '' || val === null) return;
+            const parsed = Math.floor(Number(val));
+            if (Number.isFinite(parsed) && parsed >= 1) {
+                appState.counter.step = Math.min(99999, parsed);
+                saveState();
+                updateCounterUI();
+            }
+        }
+
+        function setCounterTarget(val) {
+            if (val === '' || val === null) {
+                appState.counter.target = 0;
+            } else {
+                const parsed = Math.floor(Number(val));
+                appState.counter.target = (Number.isFinite(parsed) && parsed > 0) ? parsed : 0;
+            }
+            saveState();
+            updateCounterUI();
+        }
+
+        function handleCounterReset(e) {
+            if (e) e.stopPropagation();
+            const resetLabel = document.getElementById('counterResetLabel');
+            if (!isConfirmingCounterReset) {
+                isConfirmingCounterReset = true;
+                resetLabel.textContent = 'กดอีกครั้งเพื่อยืนยันรีเซ็ต';
+                clearTimeout(counterResetConfirmTimeout);
+                counterResetConfirmTimeout = setTimeout(() => {
+                    isConfirmingCounterReset = false;
+                    resetLabel.textContent = 'รีเซ็ตเป็น 0000';
+                }, 3000);
+            } else {
+                isConfirmingCounterReset = false;
+                clearTimeout(counterResetConfirmTimeout);
+                resetLabel.textContent = 'รีเซ็ตเป็น 0000';
+                appState.counter.value = 0;
+                saveState();
+                updateCounterUI();
+                showToast('รีเซ็ตตัวนับจำนวนเป็น 0000 แล้ว');
+            }
+            resetIdleTimer();
+        }
+
+        function updateCounterUI() {
+            sanitizeCounterState();
+            const c = appState.counter;
+            const fmt = formatCounterDigits(c.value);
+
+            document.getElementById('counterGhostDisplay').textContent = fmt.ghost;
+            document.getElementById('counterValueDisplay').textContent = fmt.display;
+            document.getElementById('counterTapStepHint').textContent = `+${c.step}`;
+            document.getElementById('sideIncLabel').textContent = `+${c.step}`;
+            document.getElementById('sideDecLabel').textContent = `-${c.step}`;
+
+            const isCustomStep = ![1, 5, 10].includes(c.step);
+            const customInput = document.getElementById('customStepInput');
+            if (isCustomStep && customInput.value === '') {
+                customInput.value = c.step;
+            }
+
+            document.querySelectorAll('.step-btn').forEach(btn => {
+                const s = parseInt(btn.getAttribute('data-step'), 10);
+                if (!isCustomStep && s === c.step) {
+                    btn.style.backgroundColor = 'var(--text-primary)';
+                    btn.style.color = 'var(--bg-color)';
+                } else {
+                    btn.style.backgroundColor = 'transparent';
+                    btn.style.color = 'var(--text-primary)';
+                }
+            });
+
+            const barWrap = document.getElementById('counterTargetBarWrap');
+            if (c.target > 0) {
+                barWrap.classList.remove('hidden');
+                const pct = Math.min(100, Math.round((c.value / c.target) * 100));
+                document.getElementById('counterTargetBar').style.width = `${pct}%`;
+                document.getElementById('counterTargetPercent').textContent = `${pct}%`;
+                document.getElementById('counterTargetStatus').textContent =
+                    c.value >= c.target ? `ครบเป้าหมายแล้ว! (${c.value} / ${c.target})` : `เป้าหมาย: ${c.value} / ${c.target}`;
+            } else {
+                barWrap.classList.add('hidden');
+            }
+        }
+
+        // =========================================================================
+        // 6. MASTER TICK LOOP (50ms PRECISION)
+        // =========================================================================
+        function masterTick() {
+            const now = new Date();
+            const hours24 = now.getHours();
+            const minutes = now.getMinutes();
+            const seconds = now.getSeconds();
+            const pad = (n) => String(n).padStart(2, '0');
+
+            // A. Shared Buddhist Era Date (วัน...ที่ D/M/YYYY พ.ศ.)
+            const dayName = THAI_DAYS[now.getDay()];
+            const buddhistYear = now.getFullYear() + 543;
+            const dateStr = `${now.getDate()}/${now.getMonth() + 1}/${buddhistYear}`;
+
+            document.getElementById('globalDayOfWeek').textContent = dayName;
+            document.getElementById('globalBuddhistDate').textContent = dateStr;
+
+            document.getElementById('wordDayOfWeek').textContent = dayName;
+            document.getElementById('wordBuddhistDate').textContent = dateStr;
+
+            document.getElementById('digDayOfWeek').textContent = dayName;
+            document.getElementById('digBuddhistDate').textContent = dateStr;
+
+            // B. Mode 1: Thai Word Clock
+            const thaiTime = getThaiTimeExpression(hours24, minutes, appState.thaiFormal24);
+            if (thaiTime.text !== lastThaiTimeString) {
+                document.getElementById('thaiTimeMain').textContent = thaiTime.text;
+                document.getElementById('thaiPeriodBadge').textContent = thaiTime.period;
+                lastThaiTimeString = thaiTime.text;
+            }
+            document.getElementById('wordSecondsBar').style.width = `${(seconds / 59) * 100}%`;
+            document.getElementById('wordSecondsText').textContent = pad(seconds);
+
+            // C. Mode 2: Digital Clock (12H / 24H)
+            const ampmBadge = document.getElementById('ampmBadge');
+            if (appState.is24Hour) {
+                document.getElementById('digHours').textContent = pad(hours24);
+                ampmBadge.classList.add('hidden');
+            } else {
+                const isPM = hours24 >= 12;
+                const hours12 = hours24 % 12 || 12;
+                document.getElementById('digHours').textContent = pad(hours12);
+                ampmBadge.textContent = isPM ? 'PM' : 'AM';
+                ampmBadge.classList.remove('hidden');
+            }
+            document.getElementById('digMinutes').textContent = pad(minutes);
+            document.getElementById('digSeconds').textContent = pad(seconds);
+
+            // D. Mode 3: Stopwatch Update
+            const swElapsed = getStopwatchElapsedMs();
+            const swFmt = formatStopwatch(swElapsed);
+            document.getElementById('swMainText').textContent = swFmt.main;
+            document.getElementById('swMsText').textContent = swFmt.ms;
+
+            const bgSwBadge = document.getElementById('bgStopwatchBadge');
+            if (appState.stopwatch.isRunning && appState.mode !== 'stopwatch') {
+                bgSwBadge.classList.remove('hidden');
+                document.getElementById('bgStopwatchTime').textContent = swFmt.compact;
+            } else {
+                bgSwBadge.classList.add('hidden');
+            }
+
+            // E. Mode 4: Countdown Timer Update
+            const tm = appState.timer;
+            const tmRem = getTimerRemainingMs();
+            document.getElementById('tmMainText').textContent = formatCountdown(tmRem);
+
+            const progressPct = tm.durationMs > 0 ? (tmRem / tm.durationMs) * 100 : 0;
+            document.getElementById('tmProgressBar').style.width = `${Math.max(0, Math.min(100, progressPct))}%`;
+
+            if (tm.isRunning && tmRem <= 0) {
+                triggerTimerFinished(tm.endTime || Date.now());
+            }
+
+            const bgTmBadge = document.getElementById('bgTimerBadge');
+            if (tm.isRunning && appState.mode !== 'timer') {
+                bgTmBadge.classList.remove('hidden');
+                document.getElementById('bgTimerTime').textContent = formatCountdown(tmRem);
+            } else {
+                bgTmBadge.classList.add('hidden');
+            }
+        }
+
+        // =========================================================================
+        // 7. MODES, THEMES, FULLSCREEN, WAKE LOCK & AUTO-HIDE UI
+        // =========================================================================
+        function setMode(mode) {
+            if (!VALID_MODES.includes(mode)) mode = 'word';
+            appState.mode = mode;
+            saveState();
+
+            document.querySelectorAll('.mode-view').forEach(el => el.classList.add('hidden'));
+            const activeView = document.getElementById(`view-${mode}`);
+            if (activeView) activeView.classList.remove('hidden');
+
+            // Show date pill in top header only for utility modes (stopwatch, timer, counter)
+            const headerDatePill = document.getElementById('headerDatePill');
+            if (mode === 'word' || mode === 'digital') {
+                headerDatePill.classList.add('hidden');
+            } else {
+                headerDatePill.classList.remove('hidden');
+            }
+
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                if (btn.getAttribute('data-mode-btn') === mode) {
+                    btn.classList.add('mode-pill-active');
+                } else {
+                    btn.classList.remove('mode-pill-active');
+                }
+            });
+
+            resetIdleTimer();
+        }
+
+        function toggleHourFormat() {
+            appState.is24Hour = !appState.is24Hour;
+            saveState();
+            document.getElementById('hourFormatLabel').textContent = appState.is24Hour ? 'รูปแบบ 24 ชั่วโมง' : 'รูปแบบ 12 ชั่วโมง';
+            masterTick();
+            resetIdleTimer();
+        }
+
+        function setTheme(theme) {
+            if (!VALID_THEMES.includes(theme)) theme = 'oled';
+            appState.theme = theme;
+            document.body.setAttribute('data-theme', theme);
+            saveState();
+
+            document.querySelectorAll('.theme-dot').forEach(dot => {
+                if (dot.getAttribute('data-theme-btn') === theme) {
+                    dot.style.transform = 'scale(1.28)';
+                    dot.style.boxShadow = '0 0 0 2px var(--accent-color)';
+                } else {
+                    dot.style.transform = 'scale(1)';
+                    dot.style.boxShadow = 'none';
+                }
+            });
+            resetIdleTimer();
+        }
+
+        function toggleFullscreen() {
+            try {
+                if (!document.fullscreenElement) {
+                    if (document.documentElement.requestFullscreen) {
+                        document.documentElement.requestFullscreen().catch(() => {
+                            showToast('เบราว์เซอร์หรือหน้าต่างนี้ไม่รองรับโหมดเต็มจอ');
+                        });
+                    } else {
+                        showToast('เบราว์เซอร์นี้ไม่รองรับโหมดเต็มจอ');
+                    }
+                } else if (document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                }
+            } catch (_) {
+                showToast('ไม่สามารถเปิดโหมดเต็มจอได้');
+            }
+            resetIdleTimer();
+        }
+
+        document.addEventListener('fullscreenchange', () => {
+            const icon = document.getElementById('fullscreenIcon');
+            const text = document.getElementById('fullscreenText');
+            if (!icon || !text) return;
+            if (document.fullscreenElement) {
+                icon.setAttribute('data-lucide', 'minimize');
+                text.textContent = 'ออกเต็มจอ';
+            } else {
+                icon.setAttribute('data-lucide', 'maximize');
+                text.textContent = 'เต็มจอ';
+            }
+            if (window.lucide) lucide.createIcons();
+        });
+
+        async function toggleWakeLock() {
+            const btnText = document.getElementById('wakeLockText');
+            if (!('wakeLock' in navigator)) {
+                showToast('อุปกรณ์นี้ไม่รองรับการเปิดหน้าจอค้างไว้');
+                return;
+            }
+            try {
+                if (wakeLock !== null) {
+                    await wakeLock.release();
+                    wakeLock = null;
+                    btnText.textContent = 'จอค้าง: ปิด';
+                    showToast('ปิดโหมดเปิดหน้าจอค้างไว้แล้ว');
+                } else {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                    btnText.textContent = 'จอค้าง: เปิด';
+                    showToast('เปิดหน้าจอค้างไว้สำหรับตั้งโต๊ะแล้ว');
+                    wakeLock.addEventListener('release', () => {
+                        wakeLock = null;
+                        btnText.textContent = 'จอค้าง: ปิด';
+                    });
+                }
+            } catch (_) {
+                showToast('ไม่สามารถเปิดโหมดล็อกหน้าจอได้ในสภาพแวดล้อมนี้');
+            }
+            resetIdleTimer();
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toastMsg');
+            if (!toast) return;
+            toast.textContent = message;
+            toast.style.opacity = '1';
+            clearTimeout(toast._timeout);
+            toast._timeout = setTimeout(() => {
+                toast.style.opacity = '0';
+            }, 2600);
+        }
+
+        function resetIdleTimer() {
+            document.body.classList.remove('ui-hidden');
+            clearTimeout(idleTimer);
+            idleTimer = setTimeout(() => {
+                document.body.classList.add('ui-hidden');
+            }, 4000);
+        }
+
+        function handleStageClick(e) {
+            if (document.body.classList.contains('ui-hidden')) {
+                resetIdleTimer();
+            }
+        }
+
+        ['mousemove', 'mousedown', 'touchstart', 'keydown'].forEach(evt => {
+            document.addEventListener(evt, resetIdleTimer, { passive: true });
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+
+            if (e.key === '1') setMode('word');
+            else if (e.key === '2') setMode('digital');
+            else if (e.key === '3') setMode('stopwatch');
+            else if (e.key === '4') setMode('timer');
+            else if (e.key === '5') setMode('counter');
+            else if (e.key.toLowerCase() === 'f') toggleFullscreen();
+            else if (e.code === 'Space') {
+                e.preventDefault();
+                if (appState.mode === 'stopwatch') toggleStopwatch();
+                else if (appState.mode === 'timer') toggleTimer();
+                else if (appState.mode === 'counter') incrementCounter();
+                else setMode(appState.mode === 'word' ? 'digital' : 'word');
+            }
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                masterTick();
+            }
+        });
+
+        // =========================================================================
+        // 8. INITIALIZATION
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            if (window.lucide) lucide.createIcons();
+            setTheme(appState.theme);
+            setMode(appState.mode);
+
+            // Restore Clock Style Labels
+            updateThaiStyleUI();
+            document.getElementById('hourFormatLabel').textContent = appState.is24Hour ? 'รูปแบบ 24 ชั่วโมง' : 'รูปแบบ 12 ชั่วโมง';
+
+            // Restore Stopwatch UI
+            updateStopwatchButtons();
+            renderStopwatchLaps();
+
+            // Restore Timer UI & Check Missed Completion
+            syncTimerInputsFromDuration(appState.timer.durationMs);
+            updateTimerSoundUI();
+            if (appState.timer.isRunning && appState.timer.endTime !== null) {
+                if (Date.now() >= appState.timer.endTime) {
+                    triggerTimerFinished(appState.timer.endTime);
+                }
+            }
+            updateTimerUI();
+
+            // Restore Counter UI
+            if (appState.counter.target > 0) {
+                document.getElementById('counterTargetInput').value = appState.counter.target;
+            }
+            updateCounterUI();
+
+            // Start Precision Loop
+            masterTick();
+            setInterval(masterTick, 50);
+            resetIdleTimer();
+        });
+    </script>
+</body>
+</html>
