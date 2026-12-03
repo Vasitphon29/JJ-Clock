@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Prompt:wght@200;300;400;500;600;700&display=swap" rel="stylesheet" />
-
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
   <!-- Digital-7 Mono and alarm clock Font CDN -->
   <link href="https://fonts.cdnfonts.com/css/digital-7-mono" rel="stylesheet" />
   <link href="https://fonts.cdnfonts.com/css/alarm-clock" rel="stylesheet">
@@ -416,7 +416,7 @@
           <div class="w-full h-2.5 bg-zinc-900 rounded-full overflow-hidden flex">
             <div id="m3-stage-bar" class="h-full bg-amber-400 transition-all duration-300" style="width: 0%"></div>
           </div>
-          <div id="m3-stage-scale" class="flex justify-between text-[10px] text-zinc-500">
+          <div id="m3-stage-scale" class="flex justify-between text-[10px] text-zinc-500" style="font-family: 'Exo 2', 'Prompt'; font-size: 1.00rem; letter-spacing: 0.025em; color: #F4F4F6; text-shadow: 0 0 2px #000000;">
             <span>0 น.</span><span>5 น.</span><span>15 น. (เหมาะสม)</span><span>30 น.</span><span>45+ น.</span>
           </div>
         </div>
@@ -440,11 +440,11 @@
 
       <!-- Sub-mode Legends or Lap History -->
       <div id="m3-eating-legend" class="hidden w-full max-w-2xl grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-[11px]">
-        <div class="p-2 rounded-xl bg-zinc-950 border border-amber-500/30 text-amber-400">0-5 นาที: เริ่มทาน ค่อยๆ เคี้ยว</div>
-        <div class="p-2 rounded-xl bg-zinc-950 border border-sky-500/30 text-sky-400">5-15 นาที: กำลังดี สม่ำเสมอ</div>
-        <div class="p-2 rounded-xl bg-zinc-950 border border-emerald-500/40 text-emerald-400 font-medium">15-30 นาที: เหมาะสมที่สุด</div>
-        <div class="p-2 rounded-xl bg-zinc-950 border border-lime-500/30 text-lime-400">30-45 นาที: ใกล้ครบ สังเกตอิ่ม</div>
-        <div class="p-2 rounded-xl bg-zinc-950 border border-red-500/30 text-red-400 col-span-2 sm:col-span-1">45+ นาที: ควรหยุดพัก</div>
+        <div class="p-2 rounded-xl bg-zinc-950 border border-amber-500/30 text-amber-400">0-15 นาที: เริ่มทาน ค่อยๆ เคี้ยว</div>
+        <div class="p-2 rounded-xl bg-zinc-950 border border-sky-500/30 text-sky-400">15-20 นาที: กำลังดี สม่ำเสมอ</div>
+        <div class="p-2 rounded-xl bg-zinc-950 border border-emerald-500/40 text-emerald-400 font-medium">20-30 นาที: เหมาะสมที่สุด</div>
+        <div class="p-2 rounded-xl bg-zinc-950 border border-lime-500/30 text-lime-400">30-60 นาที: ใกล้ครบ สังเกตอิ่ม</div>
+        <div class="p-2 rounded-xl bg-zinc-950 border border-red-500/30 text-red-400 col-span-2 sm:col-span-1">60+ นาที: ควรหยุดพัก</div>
       </div>
 
       <div id="m3-aftermeal-legend" class="hidden w-full max-w-2xl grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px]">
@@ -1278,50 +1278,50 @@
           barWrap.classList.add('hidden');
         } else if (sub === 'eating') {
           barWrap.classList.remove('hidden');
-          scaleEl.innerHTML = '<span>0 น.</span><span>5 น.</span><span>15 น. (เหมาะสม)</span><span>30 น.</span><span>45+ น.</span>';
-          const pct = Math.min(100, (mins / 45) * 100);
+          scaleEl.innerHTML = '<span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>60</span><span>70</span><span>80</span><span>90</span>';
+          const pct = Math.min(100, (mins / 90) * 100);
           barEl.style.width = `${pct}%`;
 
-          if (mins < 5) {
+          if (mins < 15) {
             mainEl.style.color = '#FBBF24';
             barEl.className = 'h-full bg-amber-400 transition-all duration-300';
             dotEl.className = 'w-3 h-3 rounded-full bg-amber-400 shrink-0';
-            titleEl.textContent = '0–5 นาที: เพิ่งเริ่มทาน ค่อยๆ เคี้ยวให้ละเอียด';
+            titleEl.textContent = '0–15 นาที: เพิ่งเริ่มทาน ค่อยๆ เคี้ยวให้ละเอียด';
             descEl.textContent = 'เคี้ยวอาหารคำละ 20–30 ครั้ง ช่วยลดภาระกระเพาะ';
             pillEl.textContent = 'ช่วงเริ่มต้น';
-          } else if (mins < 15) {
+          } else if (mins < 20) {
             mainEl.style.color = '#38BDF8';
             barEl.className = 'h-full bg-sky-400 transition-all duration-300';
             dotEl.className = 'w-3 h-3 rounded-full bg-sky-400 shrink-0';
-            titleEl.textContent = '5–15 นาที: กำลังดี ทานช้าๆ อย่างสม่ำเสมอ';
+            titleEl.textContent = '15–20 นาที: กำลังดี ทานช้าๆ อย่างสม่ำเสมอ';
             descEl.textContent = 'ร่างกายกำลังส่งสัญญาณความอิ่มไปยังสมอง';
             pillEl.textContent = 'จังหวะดี';
           } else if (mins <= 30) {
             mainEl.style.color = '#10B981';
             barEl.className = 'h-full bg-emerald-500 transition-all duration-300';
             dotEl.className = 'w-3 h-3 rounded-full bg-emerald-500 shrink-0';
-            titleEl.textContent = '15–30 นาที: ช่วงเวลาทอง เหมาะสมที่สุด';
+            titleEl.textContent = '20–30 นาที: ช่วงเวลาทอง เหมาะสมที่สุด';
             descEl.textContent = 'ฮอร์โมนความอิ่ม (Leptin) ทำงานเต็มที่ อิ่มพอดีไม่แน่นท้อง';
             pillEl.textContent = 'เหมาะสมที่สุด';
-          } else if (mins <= 45) {
+          } else if (mins <= 60) {
             mainEl.style.color = '#A3E635';
             barEl.className = 'h-full bg-lime-400 transition-all duration-300';
             dotEl.className = 'w-3 h-3 rounded-full bg-lime-400 shrink-0';
-            titleEl.textContent = '30–45 นาที: ทานนานพอสมควรแล้ว สังเกตความอิ่ม';
+            titleEl.textContent = '30–60 นาที: ทานนานพอสมควรแล้ว สังเกตความอิ่ม';
             descEl.textContent = 'หากเริ่มรู้สึกอิ่ม 80% ควรทยอยหยุดทาน';
             pillEl.textContent = 'ควรสังเกตอิ่ม';
           } else {
             mainEl.style.color = '#EF4444';
             barEl.className = 'h-full bg-red-500 transition-all duration-300';
             dotEl.className = 'w-3 h-3 rounded-full bg-red-500 shrink-0';
-            titleEl.textContent = 'เกิน 45 นาทีแล้ว: ควรหยุดพักการทาน';
+            titleEl.textContent = 'เกิน 60 นาทีแล้ว: ควรหยุดพักการทาน';
             descEl.textContent = 'การทานนานเกินไปอาจทำให้รับพลังงานเกินความจำเป็น';
             pillEl.textContent = 'เกินเวลาแนะนำ';
           }
         } else if (sub === 'aftermeal') {
           barWrap.classList.remove('hidden');
-          scaleEl.innerHTML = '<span>0 น.</span><span>30 น.</span><span>2 ชม.</span><span>4 ชม.+</span>';
-          const pct = Math.min(100, (mins / 240) * 100);
+          scaleEl.innerHTML = '<span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>';
+          const pct = Math.min(100, (mins / 600) * 100);
           barEl.style.width = `${pct}%`;
 
           if (mins < 30) {
