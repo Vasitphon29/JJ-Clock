@@ -2,7 +2,7 @@
 <html lang="th" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no", viewport-fit=cover />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <title>นาฬิกาอัจฉริยะ 6 โหมด | Thai Multi-Mode Clock</title>
@@ -76,23 +76,23 @@
 
     /* Fluid Responsive Typography normalized by --digital-scale so every font fits identically */
     .clock-hero-digital {
-      font-size: calc(clamp(2.5rem, 12.2vw, 7.6rem) * var(--digital-scale));
+      font-size: calc(clamp(2.5rem, 15.2vw, 8.5rem) * var(--digital-scale));
     }
 
     .clock-medium-digital {
-      font-size: calc(clamp(2.1rem, 9.5vw, 5.5rem) * var(--digital-scale));
+      font-size: calc(clamp(2.1rem, 9.5vw, 6.5rem) * var(--digital-scale));
     }
 
     .clock-countdown-unit {
-      font-size: calc(clamp(1.75rem, 7.5vw, 4.2rem) * var(--digital-scale));
+      font-size: calc(clamp(1.75rem, 9.5vw, 6.2rem) * var(--digital-scale));
     }
 
     .clock-date-digital {
-      font-size: calc(clamp(1.35rem, 4.2vw, 2.25rem) * var(--digital-scale));
+      font-size: calc(clamp(1.35rem, 7.2vw, 5.25rem) * var(--digital-scale));
     }
 
     .progress-hero-number {
-      font-size: calc(clamp(2rem, 7.2vw, 4rem) * var(--digital-scale));
+      font-size: calc(clamp(2rem, 9.2vw, 5rem) * var(--digital-scale));
     }
 
     .thai-word-hero {
@@ -593,8 +593,8 @@
           </div>
 
           <!-- Thick High-Contrast Progress Bar -->
-          <div class="w-full h-5 sm:h-6 rounded-full bg-zinc-900 border border-zinc-800 p-0.5 overflow-hidden">
-            <div id="m4-progress-bar" class="h-full rounded-full bg-gradient-to-r from-cyan-500 to-emerald-400 transition-all duration-200" style="width: 0%"></div>
+          <div class="w-full h-5 sm:h-6 rounded-full bg-zinc-900 border border-zinc-800 p-0.5 overflow-hidden" style="width: 0%; display: none;">
+            <div id="m4-progress-bar" class="h-full rounded-full bg-gradient-to-r from-cyan-500 to-emerald-400 transition-all duration-200" style="width: 0%; display: none;" ></div>
           </div>
         </div>
       </div>
@@ -863,7 +863,7 @@
           id: 'orbitron',
           label: 'Orbitron Sci-Fi',
           family: "'Orbitron', sans-serif",
-          scale: 0.76,
+          scale: 0.72,
           tracking: '0.02em'
         },
         {
@@ -898,7 +898,7 @@
           id: 'Register',
           label: 'Register',
           family: "'Register', 'Digital-7 Mono', monospace",
-          scale: 0.82,
+          scale: 0.78,
           tracking: '-0.04em'
         }
       ];
