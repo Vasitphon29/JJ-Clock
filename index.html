@@ -2,8 +2,8 @@
 <html lang="th" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>นาฬิกาอัจฉริยะ 6 โหมด | Thai Multi-Mode Clock</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>นาฬิกาอัจฉริยะ 8 โหมด | Thai Multi-Mode Clock</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -82,6 +82,10 @@
       font-size: clamp(2.25rem, 8vw, 4.5rem);
     }
 
+    .calc-display-number {
+      font-size: clamp(2.1rem, 9vw, 4rem);
+    }
+
     /* Custom subtle scrollbars */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
@@ -145,7 +149,7 @@
         </svg>
       </div>
       <div class="truncate">
-        <h1 class="text-sm sm:text-base font-medium text-zinc-100 tracking-tight truncate">นาฬิกา 6 โหมด</h1>
+        <h1 class="text-sm sm:text-base font-medium text-zinc-100 tracking-tight truncate">นาฬิกา 8 โหมด</h1>
         <p id="header-subtitle" class="text-[11px] text-zinc-500 truncate">ทำงานต่อเนื่องแม้สลับแอปหรือปิดหน้าต่าง</p>
       </div>
     </div>
@@ -412,11 +416,11 @@
         </div>
 
         <!-- Stage Progress Indicator for Eating / After-meal -->
-        <div id="m3-stage-bar-wrap" class="hidden w-full mt-5 px-2 space-y-1.5" style="size: 100xp;">
+        <div id="m3-stage-bar-wrap" class="hidden w-full mt-5 px-2 space-y-1.5">
           <div class="w-full h-7 bg-zinc-900 rounded-full overflow-hidden flex">
             <div id="m3-stage-bar" class="h-full bg-amber-400 transition-all duration-300" style="width: 0%"></div>
           </div>
-          <div id="m3-stage-scale" class="flex justify-between text-[12px] text-zinc-500" style="font-family: 'Exo 2', 'Prompt'; font-size: 1.10rem; letter-spacing: 0.055em; color: #F4F4F6; text-shadow:  0 0 2px #000000;">
+          <div id="m3-stage-scale" class="flex justify-between text-[12px] text-zinc-500" style="font-family: 'Exo 2', 'Prompt'; font-size: 1.10rem; letter-spacing: 0.055em; color: #F4F4F6; text-shadow: 0 0 2px #000000;">
             <span>0 น.</span><span>5 น.</span><span>15 น. (เหมาะสม)</span><span>30 น.</span><span>45+ น.</span>
           </div>
         </div>
@@ -635,13 +639,13 @@
       </div>
     </section>
 
-    <!-- ==================== MODE 6: DESK CLOCK & COUNTER ==================== -->
-    <section id="view-mode-6" class="mode-view hidden w-full flex flex-col items-center space-y-4 sm:space-y-6">
+    <!-- ==================== MODE 6: DESK CLOCK ONLY ==================== -->
+    <section id="view-mode-6" class="mode-view hidden w-full flex flex-col items-center justify-center space-y-4 sm:space-y-6">
       <!-- Desk Clock Card (Digital-7 Mono + D/M/BBBB) -->
-      <div class="w-full max-w-3xl p-5 sm:p-8 rounded-3xl bg-zinc-950 border border-zinc-900 flex flex-col items-center text-center relative">
+      <div class="w-full max-w-3xl p-6 sm:p-12 rounded-3xl bg-zinc-950 border border-zinc-900 flex flex-col items-center text-center relative shadow-2xl">
         <!-- Zen Full Desk Toggle -->
         <button type="button" id="m6-zen-btn" title="ซ่อนแถบเมนูเพื่อตั้งโต๊ะ"
-          class="absolute top-3 right-3 px-2.5 py-1.5 rounded-xl bg-black border border-zinc-800 hover:border-zinc-700 text-[11px] text-zinc-400 flex items-center gap-1">
+          class="absolute top-3 right-3 px-2.5 py-1.5 rounded-xl bg-black border border-zinc-800 hover:border-zinc-700 text-[11px] text-zinc-400 flex items-center gap-1 transition">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="15 3 21 3 21 9"></polyline>
             <polyline points="9 21 3 21 3 15"></polyline>
@@ -652,88 +656,158 @@
         </button>
 
         <!-- Day of Week & D/M/BBBB Buddhist Date in Digital-7 Mono -->
-        <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mt-3 sm:mt-0">
-          <span id="m6-weekday" class="text-sm sm:text-lg text-zinc-400 font-prompt">วันพฤหัสบดี</span>
+        <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mt-5 sm:mt-2">
+          <span id="m6-weekday" class="text-base sm:text-xl text-zinc-400 font-prompt">วันพฤหัสบดี</span>
           <span class="text-zinc-700">•</span>
           <span id="m6-date-be" class="font-digital-7 text-2xl sm:text-4xl text-amber-400 tracking-wider">3/12/2569</span>
         </div>
 
         <!-- Huge Desk Digital Time -->
-        <div id="m6-clock-display" class="font-digital-7 clock-hero-digital text-white my-3 sm:my-4 select-none">
+        <div id="m6-clock-display" class="font-digital-7 clock-hero-digital text-white my-4 sm:my-6 select-none">
           16:18:00
         </div>
       </div>
+    </section>
 
-      <!-- Interactive Digital Counter Module -->
-      <div class="w-full max-w-3xl p-4 sm:p-6 rounded-3xl bg-zinc-950 border border-zinc-900 flex flex-col items-center space-y-4">
-        <div class="w-full flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 flex-1 min-w-0">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-            <input id="m6-counter-label" type="text" value="ตัวนับจำนวน (Counter)"
-              class="bg-transparent border-b border-transparent hover:border-zinc-800 focus:border-emerald-500 text-sm sm:text-base font-medium text-zinc-200 focus:outline-none truncate w-full max-w-xs" />
+    <!-- ==================== MODE 7: INTERACTIVE DIGITAL COUNTER ==================== -->
+    <section id="view-mode-7" class="mode-view hidden w-full flex flex-col items-center justify-center space-y-4 sm:space-y-6">
+      <div class="w-full max-w-3xl p-5 sm:p-8 rounded-3xl bg-zinc-950 border border-zinc-900 flex flex-col items-center space-y-6 shadow-2xl">
+        <div class="w-full flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 flex-1 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+            <input id="m7-counter-label" type="text" value="ตัวนับจำนวน (Counter)"
+              class="bg-transparent border-b border-transparent hover:border-zinc-800 focus:border-emerald-500 text-base sm:text-lg font-medium text-zinc-200 focus:outline-none truncate w-full max-w-xs" />
           </div>
 
           <!-- Step Size Selector -->
           <div class="flex items-center gap-1 bg-black p-1 rounded-xl border border-zinc-800 shrink-0">
-            <button type="button" data-step="1" class="m6-step-btn px-2.5 py-1 rounded-lg text-xs font-digital-7 bg-zinc-800 text-white">+1</button>
-            <button type="button" data-step="5" class="m6-step-btn px-2.5 py-1 rounded-lg text-xs font-digital-7 text-zinc-400">+5</button>
-            <button type="button" data-step="10" class="m6-step-btn px-2.5 py-1 rounded-lg text-xs font-digital-7 text-zinc-400">+10</button>
+            <button type="button" data-step="1" class="m7-step-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-digital-7 bg-zinc-800 text-white">+1</button>
+            <button type="button" data-step="5" class="m7-step-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-digital-7 text-zinc-400">+5</button>
+            <button type="button" data-step="10" class="m7-step-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-digital-7 text-zinc-400">+10</button>
           </div>
         </div>
 
         <!-- Counter Readout & Touch Controls -->
-        <div class="w-full grid grid-cols-12 items-center gap-2 sm:gap-4">
-          <button type="button" id="m6-btn-minus"
-            class="col-span-3 h-16 sm:h-24 rounded-2xl bg-black hover:bg-zinc-900 border border-zinc-800 text-zinc-300 font-digital-7 text-3xl sm:text-5xl flex items-center justify-center transition active:scale-95 select-none">
-            -
+        <div class="w-full grid grid-cols-12 items-center gap-3 sm:gap-5">
+          <button type="button" id="m7-btn-minus"
+            class="col-span-3 h-24 sm:h-36 rounded-2xl bg-black hover:bg-zinc-900 border border-zinc-800 text-zinc-300 font-digital-7 text-4xl sm:text-6xl flex items-center justify-center transition active:scale-95 select-none">
+            -1
           </button>
 
-          <div class="col-span-6 h-20 sm:h-24 rounded-2xl bg-black border border-zinc-800/90 flex items-center justify-center overflow-hidden px-2">
-            <span id="m6-counter-value" class="font-digital-7 clock-medium-digital text-emerald-400 select-none">0</span>
+          <div class="col-span-6 h-28 sm:h-36 rounded-2xl bg-black border border-zinc-800/90 flex items-center justify-center overflow-hidden px-3">
+            <span id="m7-counter-value" class="font-digital-7 clock-medium-digital text-emerald-400 select-none">0</span>
           </div>
 
-          <button type="button" id="m6-btn-plus"
-            class="col-span-3 h-16 sm:h-24 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-digital-7 text-3xl sm:text-5xl flex items-center justify-center transition active:scale-95 shadow-lg shadow-emerald-950/60 select-none">
-            +
+          <button type="button" id="m7-btn-plus"
+            class="col-span-3 h-24 sm:h-36 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-digital-7 text-4xl sm:text-6xl flex items-center justify-center transition active:scale-95 shadow-lg shadow-emerald-950/60 select-none">
+            +1
           </button>
         </div>
 
-        <div class="w-full flex justify-end">
-          <button type="button" id="m6-btn-reset" class="text-xs text-zinc-500 hover:text-red-400 px-3 py-1.5 rounded-xl bg-black border border-zinc-900 transition">
+        <div class="w-full flex items-center justify-between pt-1">
+          <span class="text-xs text-zinc-500">บันทึกค่าตัวนับอัตโนมัติในเครื่อง</span>
+          <button type="button" id="m7-btn-reset" class="text-xs text-zinc-400 hover:text-red-400 px-3.5 py-2 rounded-xl bg-black border border-zinc-800 transition active:scale-95">
             รีเซ็ตตัวนับเป็น 0
           </button>
         </div>
       </div>
     </section>
 
+    <!-- ==================== MODE 8: REAL CALCULATOR ==================== -->
+    <section id="view-mode-8" class="mode-view hidden w-full flex flex-col items-center space-y-4">
+      <div class="w-full max-w-md sm:max-w-lg p-4 sm:p-5 rounded-3xl bg-zinc-950 border border-zinc-900 shadow-2xl space-y-4">
+        <!-- Calculator Display -->
+        <div class="w-full p-4 rounded-2xl bg-black border border-zinc-800/90 flex flex-col items-end justify-end min-h-[104px] sm:min-h-[120px] overflow-hidden">
+          <div id="m8-expression" class="text-xs sm:text-sm text-zinc-500 font-digital-7 tracking-wider min-h-[1.25rem] break-all text-right w-full">
+            &nbsp;
+          </div>
+          <div id="m8-display" class="font-digital-7 calc-display-number text-white tracking-wide break-all text-right w-full mt-1">
+            0
+          </div>
+        </div>
+
+        <!-- Calculator Keypad (4 Columns) -->
+        <div class="grid grid-cols-4 gap-2 sm:gap-2.5 select-none">
+          <!-- Row 1 -->
+          <button type="button" data-calc-action="clear" class="m8-key h-14 sm:h-16 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-red-400 font-medium text-lg sm:text-xl transition active:scale-95">C</button>
+          <button type="button" data-calc-action="backspace" class="m8-key h-14 sm:h-16 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 font-medium text-lg sm:text-xl transition active:scale-95">⌫</button>
+          <button type="button" data-calc-action="percent" class="m8-key h-14 sm:h-16 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-amber-400 font-medium text-lg sm:text-xl transition active:scale-95">%</button>
+          <button type="button" data-calc-op="/" class="m8-key h-14 sm:h-16 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-cyan-400 font-medium text-2xl transition active:scale-95">÷</button>
+
+          <!-- Row 2 -->
+          <button type="button" data-calc-num="7" class="m8-key h-14 sm:h-16 rounded-2xl bg-black hover:bg-zinc-900 border border-zinc-800/90 text-white font-digital-7 text-2xl sm:text-3xl transition active:scale-95">7</button>
+          <button type="button" data-calc-num="8" class="m8-key h-14 sm:h-16 rounded-2xl bg-black hover:bg-zinc-900 border border-zinc-800/90 text-white font-digital-7 text-2xl sm:text-3xl transition active:scale-95">8</button>
+          <button type="button" data-calc-num="9" class="m8-key h-14 sm:h-16 rounded-2xl bg-black hover:bg-zinc-900 border border-zinc-800/90 text-white font-digital-7 text-2xl sm:text-3xl transition active:scale-95">9</button>
+          <button type="button" data-calc-op="*" class="m8-key h-14 sm:h-16 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-cyan-400 font-medium text-2xl transition active:scale-95">×</button>
+
+          <!-- Row 3 -->
+          <button type="button" data-calc-num="4" class="m8-key h-14 sm:h-16 rounded-2xl bg-black hover:bg-zinc-900 border border-zinc-800/90 text-white font-digital-7 text-2xl sm:text-3xl transition active:scale-95">4</button>
+          <button type="button" data-calc-num="5" class="m8-key h-14 sm:h-16 rounded-2xl bg-black hover:bg-zinc-900 border border-zinc-800/90 text-white font-digital-7 text-2xl sm:text-3xl transition active:scale-95">5</button>
+          <button type="button" data-calc-num="6" class="m8-key h-14 sm:h-16 rounded-2xl bg-black hover:bg-zinc-900 border border-zinc-800/90 text-white font-digital-7 text-2xl sm:text-3xl transition active:scale-95">6</button>
+          <button type="button" data-calc-op="-" class="m8-key h-14 sm:h-16 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-cyan-400 font-medium text-2xl transition active:scale-95">−</button>
+
+          <!-- Row 4 -->
+          <button type="button" data-calc-num="1" class="m8-key h-14 sm:h-16 rounded-2xl bg-black hover:bg-zinc-900 border border-zinc-800/90 text-white font-digital-7 text-2xl sm:text-3xl transition active:scale-95">1</button>
+          <button type="button" data-calc-num="2" class="m8-key h-14 sm:h-16 rounded-2xl bg-black hover:bg-zinc-900 border border-zinc-800/90 text-white font-digital-7 text-2xl sm:text-3xl transition active:scale-95">2</button>
+          <button type="button" data-calc-num="3" class="m8-key h-14 sm:h-16 rounded-2xl bg-black hover:bg-zinc-900 border border-zinc-800/90 text-white font-digital-7 text-2xl sm:text-3xl transition active:scale-95">3</button>
+          <button type="button" data-calc-op="+" class="m8-key h-14 sm:h-16 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-cyan-400 font-medium text-2xl transition active:scale-95">+</button>
+
+          <!-- Row 5 -->
+          <button type="button" data-calc-action="negate" class="m8-key h-14 sm:h-16 rounded-2xl bg-black hover:bg-zinc-900 border border-zinc-800/90 text-zinc-300 font-medium text-xl transition active:scale-95">±</button>
+          <button type="button" data-calc-num="0" class="m8-key h-14 sm:h-16 rounded-2xl bg-black hover:bg-zinc-900 border border-zinc-800/90 text-white font-digital-7 text-2xl sm:text-3xl transition active:scale-95">0</button>
+          <button type="button" data-calc-action="decimal" class="m8-key h-14 sm:h-16 rounded-2xl bg-black hover:bg-zinc-900 border border-zinc-800/90 text-white font-digital-7 text-2xl sm:text-3xl transition active:scale-95">.</button>
+          <button type="button" data-calc-action="equals" class="m8-key h-14 sm:h-16 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-2xl transition active:scale-95 shadow-lg shadow-emerald-950/60">=</button>
+        </div>
+
+        <!-- Compact Calculation History -->
+        <div class="pt-2 border-t border-zinc-900 space-y-2">
+          <div class="flex items-center justify-between text-xs text-zinc-500 px-1">
+            <span>ประวัติการคำนวณล่าสุด</span>
+            <button type="button" id="m8-clear-history" class="text-zinc-500 hover:text-red-400 transition">ล้างประวัติ</button>
+          </div>
+          <div id="m8-history-list" class="max-h-32 overflow-y-auto thin-scrollbar space-y-1">
+            <div class="text-xs text-zinc-600 text-center py-2">ยังไม่มีประวัติการคำนวณ</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
-  <!-- Bottom 6-Mode Navigation Bar -->
+  <!-- Bottom 8-Mode Navigation Bar -->
   <nav id="app-nav" aria-label="เลือกโหมดนาฬิกา" class="w-full bg-zinc-950/95 border-t border-zinc-900 backdrop-blur-md sticky bottom-0 z-40">
-    <div class="max-w-5xl mx-auto px-2 py-2 grid grid-cols-6 gap-1 sm:gap-2">
+    <div class="max-w-5xl mx-auto px-2 py-2 grid grid-cols-4 sm:grid-cols-8 gap-1 sm:gap-1.5">
       <button type="button" data-mode="1" class="nav-mode-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl transition bg-zinc-900 text-white border border-zinc-700">
-        <span class="text-xs sm:text-sm font-semibold">1. คำไทย</span>
+        <span class="text-xs font-semibold">1. คำไทย</span>
         <span class="text-[10px] text-zinc-400 hidden sm:inline">ฟอนต์ Prompt</span>
       </button>
       <button type="button" data-mode="2" class="nav-mode-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl transition text-zinc-400 hover:text-zinc-200 border border-transparent">
-        <span class="text-xs sm:text-sm font-semibold">2. ดิจิตอล</span>
+        <span class="text-xs font-semibold">2. ดิจิตอล</span>
         <span class="text-[10px] text-zinc-500 hidden sm:inline">กิน / ชีวภาพ</span>
       </button>
       <button type="button" data-mode="3" class="nav-mode-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl transition text-zinc-400 hover:text-zinc-200 border border-transparent">
-        <span class="text-xs sm:text-sm font-semibold">3. จับเวลา</span>
+        <span class="text-xs font-semibold">3. จับเวลา</span>
         <span class="text-[10px] text-zinc-500 hidden sm:inline">กินข้าว / หลังกิน</span>
       </button>
       <button type="button" data-mode="4" class="nav-mode-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl transition text-zinc-400 hover:text-zinc-200 border border-transparent">
-        <span class="text-xs sm:text-sm font-semibold">4. นับถอยหลัง</span>
+        <span class="text-xs font-semibold">4. นับถอยหลัง</span>
         <span class="text-[10px] text-zinc-500 hidden sm:inline">ชม. นาที วิ</span>
       </button>
       <button type="button" data-mode="5" class="nav-mode-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl transition text-zinc-400 hover:text-zinc-200 border border-transparent">
-        <span class="text-xs sm:text-sm font-semibold">5. นับวัน</span>
+        <span class="text-xs font-semibold">5. นับวัน</span>
         <span class="text-[10px] text-zinc-500 hidden sm:inline">ปีใหม่/สงกรานต์</span>
       </button>
       <button type="button" data-mode="6" class="nav-mode-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl transition text-zinc-400 hover:text-zinc-200 border border-transparent">
-        <span class="text-xs sm:text-sm font-semibold">6. ตั้งโต๊ะ</span>
-        <span class="text-[10px] text-zinc-500 hidden sm:inline">Counter / พ.ศ.</span>
+        <span class="text-xs font-semibold">6. ตั้งโต๊ะ</span>
+        <span class="text-[10px] text-zinc-500 hidden sm:inline">นาฬิกา / พ.ศ.</span>
+      </button>
+      <button type="button" data-mode="7" class="nav-mode-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl transition text-zinc-400 hover:text-zinc-200 border border-transparent">
+        <span class="text-xs font-semibold">7. ตัวนับ</span>
+        <span class="text-[10px] text-zinc-500 hidden sm:inline">Counter</span>
+      </button>
+      <button type="button" data-mode="8" class="nav-mode-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl transition text-zinc-400 hover:text-zinc-200 border border-transparent">
+        <span class="text-xs font-semibold">8. คิดเลข</span>
+        <span class="text-[10px] text-zinc-500 hidden sm:inline">Calculator</span>
       </button>
     </div>
   </nav>
@@ -811,10 +885,13 @@
           selectedIdx: 0,
           events: getDefaultDateEvents()
         },
-        mode6: {
+        mode7: {
           count: 0,
           step: 1,
           label: 'ตัวนับจำนวน (Counter)'
+        },
+        mode8: {
+          history: []
         }
       };
 
@@ -823,6 +900,14 @@
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return JSON.parse(JSON.stringify(defaultState));
           const parsed = JSON.parse(raw);
+
+          // Gracefully migrate counter state from legacy mode6 to mode7
+          const migratedMode7 = {
+            ...defaultState.mode7,
+            ...(parsed.mode6 || {}),
+            ...(parsed.mode7 || {})
+          };
+
           return {
             ...defaultState,
             ...parsed,
@@ -848,7 +933,10 @@
                 ? parsed.mode5.events
                 : getDefaultDateEvents()
             },
-            mode6: { ...defaultState.mode6, ...(parsed.mode6 || {}) }
+            mode7: migratedMode7,
+            mode8: {
+              history: Array.isArray(parsed.mode8?.history) ? parsed.mode8.history : []
+            }
           };
         } catch (err) {
           return JSON.parse(JSON.stringify(defaultState));
@@ -1040,7 +1128,6 @@
         const h = Math.floor(totalSec / 3600);
         const m = Math.floor((totalSec % 3600) / 60);
         const s = totalSec % 60;
-        const ms_d = Math.max(0, Math.floor(ms / 10) % 100);
         return `${pad2(h)}:${pad2(m)}:${pad2(s)}`;
       }
       function formatHMSMS(ms) {
@@ -1539,7 +1626,7 @@
       }
 
       // =========================================================================
-      // 10. MODE 6 RENDERING (Desk Clock + D/M/BBBB + Digital Counter)
+      // 10. MODE 6 RENDERING (Desk Clock ONLY: D/M/BBBB + Zen Mode)
       // =========================================================================
       function updateMode6(now) {
         const d = now.getDate();
@@ -1550,22 +1637,6 @@
         // Strict format: D/M/BBBB e.g., 3/12/2569 in Digital-7 Mono
         document.getElementById('m6-date-be').textContent = `${d}/${m}/${be}`;
         document.getElementById('m6-clock-display').textContent = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
-      }
-
-      function syncMode6CounterUI() {
-        document.getElementById('m6-counter-value').textContent = state.mode6.count;
-        document.getElementById('m6-counter-label').value = state.mode6.label;
-        document.getElementById('m6-btn-plus').textContent = `+${state.mode6.step}`;
-        document.getElementById('m6-btn-minus').textContent = `-${state.mode6.step}`;
-
-        document.querySelectorAll('.m6-step-btn').forEach(btn => {
-          const stepVal = Number(btn.dataset.step);
-          if (stepVal === state.mode6.step) {
-            btn.className = 'm6-step-btn px-2.5 py-1 rounded-lg text-xs font-digital-7 bg-zinc-800 text-white';
-          } else {
-            btn.className = 'm6-step-btn px-2.5 py-1 rounded-lg text-xs font-digital-7 text-zinc-400 hover:text-zinc-200';
-          }
-        });
       }
 
       function applyZenMode() {
@@ -1584,9 +1655,267 @@
       }
 
       // =========================================================================
-      // 11. NAVIGATION & SUB-MODE SWITCHING
+      // 11. MODE 7 RENDERING (Dedicated Interactive Digital Counter)
+      // =========================================================================
+      function syncMode7CounterUI() {
+        document.getElementById('m7-counter-value').textContent = state.mode7.count;
+        document.getElementById('m7-counter-label').value = state.mode7.label;
+        document.getElementById('m7-btn-plus').textContent = `+${state.mode7.step}`;
+        document.getElementById('m7-btn-minus').textContent = `-${state.mode7.step}`;
+
+        document.querySelectorAll('.m7-step-btn').forEach(btn => {
+          const stepVal = Number(btn.dataset.step);
+          if (stepVal === state.mode7.step) {
+            btn.className = 'm7-step-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-digital-7 bg-zinc-800 text-white';
+          } else {
+            btn.className = 'm7-step-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-digital-7 text-zinc-400 hover:text-zinc-200';
+          }
+        });
+      }
+
+      // =========================================================================
+      // 12. MODE 8: REAL CALCULATOR LOGIC (Safe Arithmetic Engine)
+      // =========================================================================
+      const calcState = {
+        current: '0',
+        previous: null,
+        operator: null,
+        waitingForOperand: false,
+        justEvaluated: false,
+        expression: ''
+      };
+
+      function getOpSymbol(op) {
+        if (op === '+') return '+';
+        if (op === '-') return '−';
+        if (op === '*') return '×';
+        if (op === '/') return '÷';
+        return op || '';
+      }
+
+      function formatCalcNumber(num) {
+        if (typeof num === 'string') return num;
+        if (!isFinite(num) || isNaN(num)) return 'Error';
+        // Avoid floating point artifacts like 0.1 + 0.2 = 0.30000000000000004
+        const cleaned = parseFloat(num.toPrecision(12));
+        return String(cleaned);
+      }
+
+      function computeBinary(a, b, op) {
+        switch (op) {
+          case '+': return a + b;
+          case '-': return a - b;
+          case '*': return a * b;
+          case '/': return b === 0 ? NaN : a / b;
+          default: return b;
+        }
+      }
+
+      function updateCalcDisplay() {
+        const exprEl = document.getElementById('m8-expression');
+        const dispEl = document.getElementById('m8-display');
+        exprEl.textContent = calcState.expression || '\u00A0';
+        dispEl.textContent = calcState.current;
+        if (calcState.current === 'Error') {
+          dispEl.classList.remove('text-white');
+          dispEl.classList.add('text-red-400');
+        } else {
+          dispEl.classList.remove('text-red-400');
+          dispEl.classList.add('text-white');
+        }
+      }
+
+      function renderCalcHistory() {
+        const listEl = document.getElementById('m8-history-list');
+        const history = state.mode8.history || [];
+        if (history.length === 0) {
+          listEl.innerHTML = '<div class="text-xs text-zinc-600 text-center py-2">ยังไม่มีประวัติการคำนวณ</div>';
+          return;
+        }
+        listEl.innerHTML = history.map((item, idx) => `
+          <button type="button" data-hist-idx="${idx}"
+            class="m8-hist-item w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-black/70 hover:bg-zinc-900 border border-zinc-900 text-xs transition text-left">
+            <span class="text-zinc-500 font-digital-7 truncate">${item.expr}</span>
+            <span class="text-emerald-400 font-digital-7 text-sm shrink-0">= ${item.result}</span>
+          </button>
+        `).join('');
+
+        listEl.querySelectorAll('.m8-hist-item').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const item = state.mode8.history[Number(btn.dataset.histIdx)];
+            if (item) {
+              calcState.current = String(item.result);
+              calcState.previous = null;
+              calcState.operator = null;
+              calcState.waitingForOperand = false;
+              calcState.justEvaluated = true;
+              calcState.expression = item.expr + ' =';
+              playBeep('click');
+              updateCalcDisplay();
+            }
+          });
+        });
+      }
+
+      function calcInputDigit(digit) {
+        if (calcState.current === 'Error' || calcState.justEvaluated) {
+          calcState.current = digit;
+          calcState.expression = calcState.justEvaluated && !calcState.operator ? '' : calcState.expression;
+          calcState.justEvaluated = false;
+          calcState.waitingForOperand = false;
+        } else if (calcState.waitingForOperand) {
+          calcState.current = digit;
+          calcState.waitingForOperand = false;
+        } else {
+          if (calcState.current.length >= 15) return;
+          calcState.current = calcState.current === '0' ? digit : calcState.current + digit;
+        }
+        playBeep('click');
+        updateCalcDisplay();
+      }
+
+      function calcInputDecimal() {
+        if (calcState.current === 'Error' || calcState.justEvaluated) {
+          calcState.current = '0.';
+          calcState.justEvaluated = false;
+          calcState.waitingForOperand = false;
+        } else if (calcState.waitingForOperand) {
+          calcState.current = '0.';
+          calcState.waitingForOperand = false;
+        } else if (!calcState.current.includes('.')) {
+          calcState.current += '.';
+        }
+        playBeep('click');
+        updateCalcDisplay();
+      }
+
+      function calcHandleOperator(nextOp) {
+        if (calcState.current === 'Error') return;
+        const inputValue = parseFloat(calcState.current);
+
+        if (calcState.operator && calcState.waitingForOperand) {
+          calcState.operator = nextOp;
+          calcState.expression = `${formatCalcNumber(calcState.previous)} ${getOpSymbol(nextOp)}`;
+          playBeep('click');
+          updateCalcDisplay();
+          return;
+        }
+
+        if (calcState.previous === null) {
+          calcState.previous = inputValue;
+        } else if (calcState.operator) {
+          const result = computeBinary(calcState.previous, inputValue, calcState.operator);
+          if (!isFinite(result) || isNaN(result)) {
+            calcState.current = 'Error';
+            calcState.previous = null;
+            calcState.operator = null;
+            calcState.waitingForOperand = false;
+            calcState.expression = 'หารด้วยศูนย์ไม่ได้';
+            playBeep('alarm');
+            updateCalcDisplay();
+            return;
+          }
+          calcState.previous = result;
+          calcState.current = formatCalcNumber(result);
+        }
+
+        calcState.operator = nextOp;
+        calcState.waitingForOperand = true;
+        calcState.justEvaluated = false;
+        calcState.expression = `${formatCalcNumber(calcState.previous)} ${getOpSymbol(nextOp)}`;
+        playBeep('click');
+        updateCalcDisplay();
+      }
+
+      function calcEvaluate() {
+        if (calcState.current === 'Error' || !calcState.operator || calcState.previous === null) return;
+        const inputValue = parseFloat(calcState.current);
+        const exprStr = `${formatCalcNumber(calcState.previous)} ${getOpSymbol(calcState.operator)} ${formatCalcNumber(inputValue)}`;
+        const result = computeBinary(calcState.previous, inputValue, calcState.operator);
+
+        if (!isFinite(result) || isNaN(result)) {
+          calcState.current = 'Error';
+          calcState.previous = null;
+          calcState.operator = null;
+          calcState.waitingForOperand = false;
+          calcState.justEvaluated = true;
+          calcState.expression = `${exprStr} =`;
+          playBeep('alarm');
+          updateCalcDisplay();
+          return;
+        }
+
+        const formatted = formatCalcNumber(result);
+        calcState.current = formatted;
+        calcState.expression = `${exprStr} =`;
+        calcState.previous = null;
+        calcState.operator = null;
+        calcState.waitingForOperand = false;
+        calcState.justEvaluated = true;
+
+        // Save to history (max 10 items)
+        state.mode8.history.unshift({ expr: exprStr, result: formatted });
+        if (state.mode8.history.length > 10) state.mode8.history.pop();
+        saveState();
+        renderCalcHistory();
+
+        playBeep('plus');
+        updateCalcDisplay();
+      }
+
+      function calcClear() {
+        calcState.current = '0';
+        calcState.previous = null;
+        calcState.operator = null;
+        calcState.waitingForOperand = false;
+        calcState.justEvaluated = false;
+        calcState.expression = '';
+        playBeep('click');
+        updateCalcDisplay();
+      }
+
+      function calcBackspace() {
+        if (calcState.current === 'Error' || calcState.waitingForOperand || calcState.justEvaluated) {
+          calcState.current = '0';
+          calcState.justEvaluated = false;
+        } else if (calcState.current.length > 1) {
+          calcState.current = calcState.current.slice(0, -1);
+          if (calcState.current === '-') calcState.current = '0';
+        } else {
+          calcState.current = '0';
+        }
+        playBeep('click');
+        updateCalcDisplay();
+      }
+
+      function calcPercent() {
+        if (calcState.current === 'Error') return;
+        const val = parseFloat(calcState.current);
+        if (calcState.previous !== null && (calcState.operator === '+' || calcState.operator === '-')) {
+          calcState.current = formatCalcNumber((calcState.previous * val) / 100);
+        } else {
+          calcState.current = formatCalcNumber(val / 100);
+        }
+        playBeep('click');
+        updateCalcDisplay();
+      }
+
+      function calcNegate() {
+        if (calcState.current === 'Error' || calcState.current === '0') return;
+        if (calcState.current.startsWith('-')) {
+          calcState.current = calcState.current.slice(1);
+        } else {
+          calcState.current = '-' + calcState.current;
+        }
+        playBeep('click');
+        updateCalcDisplay();
+      }
+
+      // =========================================================================
+      // 13. NAVIGATION & SUB-MODE SWITCHING
       // =========================================================================
       function switchMainMode(modeNum) {
+        if (modeNum < 1 || modeNum > 8) modeNum = 1;
         state.activeMode = modeNum;
         if (modeNum !== 6) state.zenMode = false;
         saveState();
@@ -1643,7 +1972,7 @@
       }
 
       // =========================================================================
-      // 12. EVENT LISTENERS WIRING
+      // 14. EVENT LISTENERS WIRING
       // =========================================================================
       function bindEvents() {
         // Bottom Mode Navigation
@@ -1926,51 +2255,104 @@
           }
         });
 
-        // Mode 6 Counter & Zen Desk Controls
-        document.getElementById('m6-btn-plus').addEventListener('click', () => {
-          state.mode6.count += state.mode6.step;
-          playBeep('plus');
-          saveState();
-          syncMode6CounterUI();
-        });
-
-        document.getElementById('m6-btn-minus').addEventListener('click', () => {
-          state.mode6.count = Math.max(0, state.mode6.count - state.mode6.step);
-          playBeep('click');
-          saveState();
-          syncMode6CounterUI();
-        });
-
-        document.getElementById('m6-btn-reset').addEventListener('click', () => {
-          state.mode6.count = 0;
-          playBeep('click');
-          saveState();
-          syncMode6CounterUI();
-          showToast('รีเซ็ตตัวนับเป็น 0 แล้ว', 'bg-zinc-400');
-        });
-
-        document.querySelectorAll('.m6-step-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            state.mode6.step = Number(btn.dataset.step);
-            saveState();
-            syncMode6CounterUI();
-          });
-        });
-
-        document.getElementById('m6-counter-label').addEventListener('input', (e) => {
-          state.mode6.label = e.target.value;
-          saveState();
-        });
-
+        // Mode 6 Zen Desk Clock Toggle
         document.getElementById('m6-zen-btn').addEventListener('click', () => {
           state.zenMode = !state.zenMode;
           saveState();
           applyZenMode();
         });
+
+        // Mode 7 Dedicated Counter Controls
+        document.getElementById('m7-btn-plus').addEventListener('click', () => {
+          state.mode7.count += state.mode7.step;
+          playBeep('plus');
+          saveState();
+          syncMode7CounterUI();
+        });
+
+        document.getElementById('m7-btn-minus').addEventListener('click', () => {
+          state.mode7.count = Math.max(0, state.mode7.count - state.mode7.step);
+          playBeep('click');
+          saveState();
+          syncMode7CounterUI();
+        });
+
+        document.getElementById('m7-btn-reset').addEventListener('click', () => {
+          state.mode7.count = 0;
+          playBeep('click');
+          saveState();
+          syncMode7CounterUI();
+          showToast('รีเซ็ตตัวนับเป็น 0 แล้ว', 'bg-zinc-400');
+        });
+
+        document.querySelectorAll('.m7-step-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.mode7.step = Number(btn.dataset.step);
+            saveState();
+            syncMode7CounterUI();
+          });
+        });
+
+        document.getElementById('m7-counter-label').addEventListener('input', (e) => {
+          state.mode7.label = e.target.value;
+          saveState();
+        });
+
+        // Mode 8 Calculator Controls
+        document.querySelectorAll('[data-calc-num]').forEach(btn => {
+          btn.addEventListener('click', () => calcInputDigit(btn.dataset.calcNum));
+        });
+
+        document.querySelectorAll('[data-calc-op]').forEach(btn => {
+          btn.addEventListener('click', () => calcHandleOperator(btn.dataset.calcOp));
+        });
+
+        document.querySelectorAll('[data-calc-action]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const action = btn.dataset.calcAction;
+            if (action === 'clear') calcClear();
+            else if (action === 'backspace') calcBackspace();
+            else if (action === 'percent') calcPercent();
+            else if (action === 'negate') calcNegate();
+            else if (action === 'decimal') calcInputDecimal();
+            else if (action === 'equals') calcEvaluate();
+          });
+        });
+
+        document.getElementById('m8-clear-history').addEventListener('click', () => {
+          state.mode8.history = [];
+          saveState();
+          renderCalcHistory();
+          showToast('ล้างประวัติการคำนวณแล้ว', 'bg-zinc-400');
+        });
+
+        // Keyboard Support for Calculator (only when Mode 8 is active)
+        document.addEventListener('keydown', (e) => {
+          if (state.activeMode !== 8) return;
+          if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+
+          if (/^[0-9]$/.test(e.key)) {
+            calcInputDigit(e.key);
+          } else if (e.key === '.') {
+            calcInputDecimal();
+          } else if (['+', '-', '*', '/'].includes(e.key)) {
+            e.preventDefault();
+            calcHandleOperator(e.key);
+          } else if (e.key === 'Enter' || e.key === '=') {
+            e.preventDefault();
+            calcEvaluate();
+          } else if (e.key === 'Backspace') {
+            calcBackspace();
+          } else if (e.key === 'Escape') {
+            calcClear();
+          } else if (e.key === '%') {
+            calcPercent();
+          }
+        });
       }
 
       // =========================================================================
-      // 13. HIGH-PRECISION ANIMATION / TICK LOOP
+      // 15. HIGH-PRECISION ANIMATION / TICK LOOP
       // =========================================================================
       function tickAll() {
         const now = new Date();
@@ -1997,10 +2379,12 @@
       switchMode3Sub(state.mode3.subMode);
       renderMode5Tabs();
       syncMode5ConfigInputs();
-      syncMode6CounterUI();
+      syncMode7CounterUI();
+      updateCalcDisplay();
+      renderCalcHistory();
       switchMainMode(state.activeMode);
 
-      // Run smooth 50ms loop for centiseconds & crisp second transitions
+      // Run smooth 10ms loop for centiseconds & crisp second transitions
       setInterval(tickAll, 10);
     })();
   </script>
