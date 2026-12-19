@@ -2,26 +2,20 @@
 <html lang="th" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>นาฬิกาอัจฉริยะ 6 โหมด | Thai Multi-Mode Clock</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Google Fonts: Prompt (Thai Word Clock & UI), JetBrains Mono, Orbitron, Share Tech Mono, Chakra Petch, Exo 2 -->
+  <!-- Google Fonts: Prompt (Thai Word Clock & UI) + JetBrains Mono fallback -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Exo+2:wght@500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Orbitron:wght@600;700&family=Prompt:wght@200;300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
-  
-  <!-- 7-Segment Fonts CDN: Digital-7 Mono, Alarm Clock, DSEG7 Classic -->
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Prompt:wght@200;300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+  <!-- Digital-7 Mono and alarm clock Font CDN -->
   <link href="https://fonts.cdnfonts.com/css/digital-7-mono" rel="stylesheet" />
-  <link href="https://fonts.cdnfonts.com/css/alarm-clock" rel="stylesheet" />
-  <link href="https://cdn.jsdelivr.net/npm/dseg@0.46.0/css/dseg.css" rel="stylesheet" />
-  <link href="https://fonts.cdnfonts.com/css/digit" rel="stylesheet">
-  <link href="https://fonts.cdnfonts.com/css/register" rel="stylesheet">                               
-  <link href="https://fonts.cdnfonts.com/css/gill-sans-2" rel="stylesheet">
+  <link href="https://fonts.cdnfonts.com/css/alarm-clock" rel="stylesheet">
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -29,7 +23,7 @@
         extend: {
           fontFamily: {
             prompt: ['Prompt', 'sans-serif'],
-            digital: ['var(--digital-font)', '"Digital-7 Mono"', '"JetBrains Mono"', 'monospace'],
+            digital: ['"alarm clock","Digital-7 Mono"', '"JetBrains Mono"', 'monospace'],
           },
           colors: {
             oled: '#000000',
@@ -43,12 +37,6 @@
   </script>
 
   <style>
-    :root {
-      --digital-font: 'Digital-7 Mono', 'JetBrains Mono', monospace;
-      --digital-scale: 1;
-      --digital-tracking: 0.03em;
-    }
-
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -64,40 +52,34 @@
       min-height: 100dvh;
     }
 
-    /* Unified 7-Segment & Digital Font Metric Normalization */
+    /* Digital-7 Mono tabular enforcement so numbers never jitter */
     .font-digital-7 {
-      font-family: var(--digital-font), 'JetBrains Mono', monospace;
+      font-family: 'alarm clock', 'Digital-7 Mono', 'JetBrains Mono', monospace;
       font-variant-numeric: tabular-nums;
-      font-feature-settings: "tnum" 1, "zero" 1;
-      letter-spacing: var(--digital-tracking);
+      letter-spacing: 0.03em;
       line-height: 1;
-      display: inline-block;
     }
 
-    /* Fluid Responsive Typography normalized by --digital-scale so every font fits identically */
+    /* Fluid Responsive Typography via clamp() */
     .clock-hero-digital {
-      font-size: calc(clamp(2.5rem, 15.2vw, 8.5rem) * var(--digital-scale));
+      font-size: clamp(3.3rem, 15.5vw, 9.5rem);
     }
 
     .clock-medium-digital {
-      font-size: calc(clamp(2.1rem, 9.5vw, 6.5rem) * var(--digital-scale));
+      font-size: clamp(2.4rem, 11vw, 6.5rem);
     }
 
     .clock-countdown-unit {
-      font-size: calc(clamp(1.75rem, 9.5vw, 6.2rem) * var(--digital-scale));
-    }
-
-    .clock-date-digital {
-      font-size: calc(clamp(1.35rem, 7.2vw, 5.25rem) * var(--digital-scale));
-    }
-
-    .progress-hero-number {
-      font-size: calc(clamp(2rem, 9.2vw, 5rem) * var(--digital-scale));
+      font-size: clamp(2rem, 8.5vw, 4.75rem);
     }
 
     .thai-word-hero {
       font-size: clamp(1.85rem, 6.2vw, 4.1rem);
       line-height: 1.35;
+    }
+
+    .progress-hero-number {
+      font-size: clamp(2.25rem, 8vw, 4.5rem);
     }
 
     /* Custom subtle scrollbars */
@@ -119,6 +101,11 @@
     .thin-scrollbar::-webkit-scrollbar-thumb {
       background: #272730;
       border-radius: 9999px;
+    }
+
+    /* Subtle glow utility */
+    .digital-glow {
+      text-shadow: 0 0 24px currentColor;
     }
 
     /* Date/time input styling for pure dark mode */
@@ -159,28 +146,12 @@
       </div>
       <div class="truncate">
         <h1 class="text-sm sm:text-base font-medium text-zinc-100 tracking-tight truncate">นาฬิกา 6 โหมด</h1>
-        <p id="header-subtitle" class="text-[11px] text-zinc-500 truncate hidden md:block">ทำงานต่อเนื่องแม้สลับแอปหรือปิดหน้าต่าง</p>
+        <p id="header-subtitle" class="text-[11px] text-zinc-500 truncate">ทำงานต่อเนื่องแม้สลับแอปหรือปิดหน้าต่าง</p>
       </div>
     </div>
 
-    <!-- Hardware / Font / Audio Utility Controls -->
+    <!-- Hardware / Audio Utility Toggles -->
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-      <!-- 7-Segment Digital Font Switcher -->
-      <div class="relative flex items-center">
-        <label for="select-digital-font" class="sr-only">เลือกฟอนต์ตัวเลขดิจิตอล</label>
-        <div class="flex items-center bg-zinc-950 border border-zinc-800 hover:border-zinc-700 rounded-xl px-2 py-1.5 gap-1.5">
-          <svg class="w-3.5 h-3.5 text-cyan-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="4 7 4 4 20 4 20 7"></polyline>
-            <line x1="9" y1="20" x2="15" y2="20"></line>
-            <line x1="12" y1="4" x2="12" y2="20"></line>
-          </svg>
-          <select id="select-digital-font" title="เปลี่ยนฟอนต์ตัวเลขดิจิตอล"
-            class="bg-transparent text-xs text-zinc-200 focus:outline-none cursor-pointer pr-1 max-w-[115px] sm:max-w-[165px] truncate">
-            <!-- Populated via JS -->
-          </select>
-        </div>
-      </div>
-
       <!-- Wake Lock Toggle -->
       <button id="btn-wakelock" type="button" title="เปิดหน้าจอค้างไว้ (Wake Lock)"
         class="px-2.5 py-1.5 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-zinc-700 text-xs text-zinc-400 flex items-center gap-1.5 transition active:scale-95">
@@ -287,8 +258,8 @@
         </span>
       </div>
 
-      <!-- Main Digital Display -->
-      <div class="w-full max-w-3xl py-6 sm:py-10 px-3 rounded-3xl bg-zinc-950/90 border border-zinc-900 flex flex-col items-center justify-center overflow-hidden">
+      <!-- Main Digital-7 Mono Display -->
+      <div class="w-full max-w-3xl py-6 sm:py-10 px-3 rounded-3xl bg-zinc-950/90 border border-zinc-900 flex flex-col items-center justify-center">
         <div id="m2-clock-display" class="font-digital-7 clock-hero-digital text-cyan-400 select-none transition-colors duration-500">
           16:18:00
         </div>
@@ -421,11 +392,11 @@
 
       <!-- Dynamic Guidance Card -->
       <div id="m3-status-card" class="w-full max-w-2xl px-4 py-3 rounded-2xl bg-zinc-950 border border-zinc-800 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <span id="m3-status-dot" class="w-3 h-3 rounded-full bg-cyan-400 shrink-0 transition-colors duration-300"></span>
-          <div class="min-w-0">
-            <div id="m3-status-title" class="text-sm sm:text-base font-medium text-white truncate">จับเวลาทั่วไป</div>
-            <div id="m3-status-desc" class="text-xs text-zinc-400 truncate">กดเริ่มเพื่อจับเวลา บันทึกอัตโนมัติแม้ปิดแอป</div>
+        <div class="flex items-center gap-3">
+          <span id="m3-status-dot" class="w-3 h-3 rounded-full bg-cyan-400 shrink-0"></span>
+          <div>
+            <div id="m3-status-title" class="text-sm sm:text-base font-medium text-white">จับเวลาทั่วไป</div>
+            <div id="m3-status-desc" class="text-xs text-zinc-400">กดเริ่มเพื่อจับเวลา บันทึกอัตโนมัติแม้ปิดแอป</div>
           </div>
         </div>
         <span id="m3-stage-pill" class="px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-xs text-zinc-300 shrink-0">
@@ -433,30 +404,21 @@
         </span>
       </div>
 
-      <!-- Main Stopwatch Display (Equal Size for Main Time and .00 Centiseconds) -->
-      <div class="w-full max-w-3xl py-6 sm:py-9 px-3 sm:px-6 rounded-3xl bg-zinc-950/90 border border-zinc-900 flex flex-col items-center justify-center overflow-hidden">
-        <div id="m3-time-wrapper" class="flex items-baseline justify-center whitespace-nowrap text-white transition-colors duration-300">
-          <span id="m3-time-main" class="font-digital-7 clock-hero-digital">00:00:00</span><span id="m3-time-ms" class="font-digital-7 clock-hero-digital">.00</span>
+      <!-- Main Stopwatch Display -->
+      <div class="w-full max-w-4.5xl py-6 sm:py-9 px-3 rounded-3xl bg-zinc-950/90 border border-zinc-900 flex flex-col items-center justify-center">
+        <div class="flex items-baseline justify-center">
+          <span id="m3-time-main" class="font-digital-7 clock-hero-digital text-white transition-colors duration-300">00:00:00</span>
+          <span id="m3-time-ms" class="font-digital-7 text-8xl sm:text-8xl text-white ml-1.5" style="display: none;">.00</span>
         </div>
 
-        <!-- Horizontal Color-Changing Progress Bar & Sub-Ticks Scale for Eating (0-100m) / After-meal (0-16h) -->
-        <div id="m3-stage-bar-wrap" class="hidden w-full max-w-2xl mt-6 px-1 sm:px-2 space-y-2">
-          <!-- Unit Header -->
-          <div class="flex justify-between items-center text-[11px] text-zinc-400 px-0.5">
-            <span id="m3-scale-unit-left">เริ่มต้น</span>
-            <span id="m3-scale-current-badge" class="font-medium text-zinc-200">0 นาที / 100 นาที</span>
+        <!-- Stage Progress Indicator for Eating / After-meal -->
+        <div id="m3-stage-bar-wrap" class="hidden w-full mt-5 px-2 space-y-1.5" style="size: 100xp;">
+          <div class="w-full h-7 bg-zinc-900 rounded-full overflow-hidden flex">
+            <div id="m3-stage-bar" class="h-full bg-amber-400 transition-all duration-300" style="width: 0%"></div>
           </div>
-
-          <!-- Track with Sub-ticks & Color-Changing Fill Bar -->
-          <div class="relative w-full h-4 sm:h-5 bg-zinc-900/95 rounded-full border border-zinc-800 p-0.5 overflow-hidden shadow-inner">
-            <!-- Dynamic Color Bar -->
-            <div id="m3-stage-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background-color: #FB923C;"></div>
-            <!-- Vertical Tick Lines Overlay -->
-            <div id="m3-stage-ticks" class="absolute inset-0 pointer-events-none"></div>
+          <div id="m3-stage-scale" class="flex justify-between text-[12px] text-zinc-500" style="font-family: 'Exo 2', 'Prompt'; font-size: 1.10rem; letter-spacing: 0.055em; color: #F4F4F6; text-shadow:  0 0 2px #000000;">
+            <span>0 น.</span><span>5 น.</span><span>15 น. (เหมาะสม)</span><span>30 น.</span><span>45+ น.</span>
           </div>
-
-          <!-- Scale Numbers Row (0 10 20 ... 100 or 0 1 2 ... 16) -->
-          <div id="m3-stage-scale" class="relative w-full h-5 select-none"></div>
         </div>
       </div>
 
@@ -476,60 +438,20 @@
         </button>
       </div>
 
-      <!-- Sub-mode 3.2 Eating 6-Color Legend (Red, Orange, Yellow, Green, Blue, Purple) -->
-      <div id="m3-eating-legend" class="hidden w-full max-w-2xl grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-[11px]">
-        <div class="p-2 rounded-xl bg-zinc-950 border border-red-500/35 flex items-center gap-2 text-red-400">
-          <span class="w-2.5 h-2.5 rounded-full bg-red-400 shrink-0"></span>
-          <span>0–10 น.: เริ่มทาน ค่อยๆ เคี้ยว</span>
-        </div>
-        <div class="p-2 rounded-xl bg-zinc-950 border border-orange-500/35 flex items-center gap-2 text-orange-400">
-          <span class="w-2.5 h-2.5 rounded-full bg-orange-400 shrink-0"></span>
-          <span>10–15 น.: เพิ่มความรู้สึกอิ่ม</span>
-        </div>
-        <div class="p-2 rounded-xl bg-zinc-950 border border-yellow-500/35 flex items-center gap-2 text-yellow-400">
-          <span class="w-2.5 h-2.5 rounded-full bg-yellow-400 shrink-0"></span>
-          <span>15–20 น.: กำลังดี ต่อเนื่อง</span>
-        </div>
-        <div class="p-2 rounded-xl bg-zinc-950 border border-emerald-500/45 flex items-center gap-2 text-emerald-400 font-medium">
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
-          <span>20–30 น.: เหมาะสมที่สุด</span>
-        </div>
-        <div class="p-2 rounded-xl bg-zinc-950 border border-sky-400/35 flex items-center gap-2 text-sky-400">
-          <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0"></span>
-          <span>30–60 น.: เริ่มอิ่ม สังเกตร่างกาย</span>
-        </div>
-        <div class="p-2 rounded-xl bg-zinc-950 border border-purple-500/35 flex items-center gap-2 text-purple-400">
-          <span class="w-2.5 h-2.5 rounded-full bg-purple-500 shrink-0"></span>
-          <span>60++ น.: นานแล้ว ควรทยอยหยุด</span>
-        </div>
+      <!-- Sub-mode Legends or Lap History -->
+      <div id="m3-eating-legend" class="hidden w-full max-w-2xl grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-[11px]">
+        <div class="p-2 rounded-xl bg-zinc-950 border border-amber-500/30 text-amber-400">0-15 นาที: เริ่มทาน ค่อยๆ เคี้ยว</div>
+        <div class="p-2 rounded-xl bg-zinc-950 border border-sky-500/30 text-sky-400">15-20 นาที: กำลังดี สม่ำเสมอ</div>
+        <div class="p-2 rounded-xl bg-zinc-950 border border-emerald-500/40 text-emerald-400 font-medium">20-30 นาที: เหมาะสมที่สุด</div>
+        <div class="p-2 rounded-xl bg-zinc-950 border border-lime-500/30 text-lime-400">30-60 นาที: ใกล้ครบ สังเกตอิ่ม</div>
+        <div class="p-2 rounded-xl bg-zinc-950 border border-red-500/30 text-red-400 col-span-2 sm:col-span-1">60+ นาที: ควรหยุดพัก</div>
       </div>
 
-      <!-- Sub-mode 3.3 After-meal 6-Color Legend (Red, Orange, Yellow, Green, Blue, Purple) -->
-      <div id="m3-aftermeal-legend" class="hidden w-full max-w-2xl grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-[11px]">
-        <div class="p-2 rounded-xl bg-zinc-950 border border-red-500/35 flex items-center gap-2 text-red-400">
-          <span class="w-2.5 h-2.5 rounded-full bg-red-500 shrink-0"></span>
-          <span>0–30 น.: ห้ามนอนราบ</span>
-        </div>
-        <div class="p-2 rounded-xl bg-zinc-950 border border-orange-500/35 flex items-center gap-2 text-orange-400">
-          <span class="w-2.5 h-2.5 rounded-full bg-orange-400 shrink-0"></span>
-          <span>30–60 น.: เดินย่อยเบาๆ</span>
-        </div>
-        <div class="p-2 rounded-xl bg-zinc-950 border border-yellow-400/35 flex items-center gap-2 text-yellow-400">
-          <span class="w-2.5 h-2.5 rounded-full bg-yellow-400 shrink-0"></span>
-          <span>1–2 ชม.: กำลังย่อยอาหาร</span>
-        </div>
-        <div class="p-2 rounded-xl bg-zinc-950 border border-emerald-500/45 flex items-center gap-2 text-emerald-400 font-medium">
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
-          <span>2–4 ชม.: ย่อยเสร็จสมบูรณ์</span>
-        </div>
-        <div class="p-2 rounded-xl bg-zinc-950 border border-sky-400/35 flex items-center gap-2 text-sky-400">
-          <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0"></span>
-          <span>4–8 ชม.: ท้องว่าง พร้อมมื้อใหม่</span>
-        </div>
-        <div class="p-2 rounded-xl bg-zinc-950 border border-purple-500/35 flex items-center gap-2 text-purple-400">
-          <span class="w-2.5 h-2.5 rounded-full bg-purple-500 shrink-0"></span>
-          <span>8–16+ ชม.: ฟาสติ้ง / พักระบบย่อย</span>
-        </div>
+      <div id="m3-aftermeal-legend" class="hidden w-full max-w-2xl grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px]">
+        <div class="p-2 rounded-xl bg-zinc-950 border border-amber-500/30 text-amber-400">0-30 นาที: ห้ามนอนราบ เดินเบาๆ</div>
+        <div class="p-2 rounded-xl bg-zinc-950 border border-sky-500/30 text-sky-400">30 นาที-2 ชม.: กำลังย่อยอาหาร</div>
+        <div class="p-2 rounded-xl bg-zinc-950 border border-emerald-500/30 text-emerald-400">2-4 ชม.: ย่อยเสร็จ ออกกำลังกายได้</div>
+        <div class="p-2 rounded-xl bg-zinc-950 border border-violet-500/30 text-violet-400">4+ ชม.: ท้องว่าง พร้อมมื้อถัดไป</div>
       </div>
 
       <!-- Laps List -->
@@ -575,7 +497,7 @@
       </div>
 
       <!-- Large Countdown Digital Readout + Large Progress Display -->
-      <div class="w-full max-w-3xl py-5 sm:py-8 px-4 sm:px-6 rounded-3xl bg-zinc-950/90 border border-zinc-900 flex flex-col items-center space-y-5 overflow-hidden">
+      <div class="w-full max-w-3xl py-5 sm:py-8 px-4 sm:px-6 rounded-3xl bg-zinc-950/90 border border-zinc-900 flex flex-col items-center space-y-5">
         <div id="m4-display" class="font-digital-7 clock-hero-digital text-cyan-400 transition-colors">
           00:15:00
         </div>
@@ -593,8 +515,8 @@
           </div>
 
           <!-- Thick High-Contrast Progress Bar -->
-          <div class="w-full h-5 sm:h-6 rounded-full bg-zinc-900 border border-zinc-800 p-0.5 overflow-hidden" style="width: 0%; display: none;">
-            <div id="m4-progress-bar" class="h-full rounded-full bg-gradient-to-r from-cyan-500 to-emerald-400 transition-all duration-200" style="width: 0%; display: none;" ></div>
+          <div class="w-full h-5 sm:h-6 rounded-full bg-zinc-900 border border-zinc-800 p-0.5 overflow-hidden">
+            <div id="m4-progress-bar" class="h-full rounded-full bg-gradient-to-r from-cyan-500 to-emerald-400 transition-all duration-200" style="width: 0%"></div>
           </div>
         </div>
       </div>
@@ -670,21 +592,21 @@
         </div>
       </div>
 
-      <!-- Countdown Grid (Days, Hours, Minutes, Seconds) -->
+      <!-- Countdown Grid (Days, Hours, Minutes, Seconds in Digital-7 Mono) -->
       <div class="w-full max-w-3xl grid grid-cols-4 gap-2 sm:gap-3">
-        <div class="p-3 sm:p-5 rounded-2xl bg-zinc-950 border border-zinc-900 text-center overflow-hidden">
+        <div class="p-3 sm:p-5 rounded-2xl bg-zinc-950 border border-zinc-900 text-center">
           <div id="m5-days" class="font-digital-7 clock-countdown-unit text-amber-400">00</div>
           <div class="text-xs sm:text-sm text-zinc-400 mt-1">วัน</div>
         </div>
-        <div class="p-3 sm:p-5 rounded-2xl bg-zinc-950 border border-zinc-900 text-center overflow-hidden">
+        <div class="p-3 sm:p-5 rounded-2xl bg-zinc-950 border border-zinc-900 text-center">
           <div id="m5-hours" class="font-digital-7 clock-countdown-unit text-white">00</div>
           <div class="text-xs sm:text-sm text-zinc-400 mt-1">ชั่วโมง</div>
         </div>
-        <div class="p-3 sm:p-5 rounded-2xl bg-zinc-950 border border-zinc-900 text-center overflow-hidden">
+        <div class="p-3 sm:p-5 rounded-2xl bg-zinc-950 border border-zinc-900 text-center">
           <div id="m5-mins" class="font-digital-7 clock-countdown-unit text-white">00</div>
           <div class="text-xs sm:text-sm text-zinc-400 mt-1">นาที</div>
         </div>
-        <div class="p-3 sm:p-5 rounded-2xl bg-zinc-950 border border-zinc-900 text-center overflow-hidden">
+        <div class="p-3 sm:p-5 rounded-2xl bg-zinc-950 border border-zinc-900 text-center">
           <div id="m5-secs" class="font-digital-7 clock-countdown-unit text-cyan-400">00</div>
           <div class="text-xs sm:text-sm text-zinc-400 mt-1">วินาที</div>
         </div>
@@ -715,8 +637,8 @@
 
     <!-- ==================== MODE 6: DESK CLOCK & COUNTER ==================== -->
     <section id="view-mode-6" class="mode-view hidden w-full flex flex-col items-center space-y-4 sm:space-y-6">
-      <!-- Desk Clock Card (D/M/BBBB) -->
-      <div class="w-full max-w-3xl p-5 sm:p-8 rounded-3xl bg-zinc-950 border border-zinc-900 flex flex-col items-center text-center relative overflow-hidden">
+      <!-- Desk Clock Card (Digital-7 Mono + D/M/BBBB) -->
+      <div class="w-full max-w-3xl p-5 sm:p-8 rounded-3xl bg-zinc-950 border border-zinc-900 flex flex-col items-center text-center relative">
         <!-- Zen Full Desk Toggle -->
         <button type="button" id="m6-zen-btn" title="ซ่อนแถบเมนูเพื่อตั้งโต๊ะ"
           class="absolute top-3 right-3 px-2.5 py-1.5 rounded-xl bg-black border border-zinc-800 hover:border-zinc-700 text-[11px] text-zinc-400 flex items-center gap-1">
@@ -729,11 +651,11 @@
           <span id="m6-zen-text">โหมดตั้งโต๊ะเต็มจอ</span>
         </button>
 
-        <!-- Day of Week & D/M/BBBB Buddhist Date -->
-        <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mt-4 sm:mt-0">
+        <!-- Day of Week & D/M/BBBB Buddhist Date in Digital-7 Mono -->
+        <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mt-3 sm:mt-0">
           <span id="m6-weekday" class="text-sm sm:text-lg text-zinc-400 font-prompt">วันพฤหัสบดี</span>
           <span class="text-zinc-700">•</span>
-          <span id="m6-date-be" class="font-digital-7 clock-date-digital text-amber-400">3/12/2569</span>
+          <span id="m6-date-be" class="font-digital-7 text-2xl sm:text-4xl text-amber-400 tracking-wider">3/12/2569</span>
         </div>
 
         <!-- Huge Desk Digital Time -->
@@ -821,100 +743,9 @@
       'use strict';
 
       // =========================================================================
-      // 0. MULTI-FONT 7-SEGMENT REGISTRY (Normalized advance-width scale so all fit identically)
-      // =========================================================================
-      const DIGITAL_FONTS = [
-        {
-          id: 'digital7',
-          label: 'Digital-7 Mono',
-          family: "'Digital-7 Mono', 'JetBrains Mono', monospace",
-          scale: 1.04,
-          tracking: '0.03em'
-        },
-        {
-          id: 'alarm',
-          label: 'Alarm Clock 7-Seg',
-          family: "'alarm clock', 'Digital-7 Mono', monospace",
-          scale: 0.96,
-          tracking: '0.02em'
-        },
-        {
-          id: 'dseg7classic',
-          label: 'DSEG7-Classic',
-          family: "'DSEG7-Classic', 'Digital-7 Mono', monospace",
-          scale: 0.74,
-          tracking: '0.02em'
-        },
-        {
-          id: 'dseg7modern',
-          label: 'DSEG7-Modern',
-          family: "'DSEG7-Modern', 'Digital-7 Mono', monospace",
-          scale: 0.74,
-          tracking: '0.02em'
-        },
-        {
-          id: 'sharetech',
-          label: 'Share Tech Mono',
-          family: "'Share Tech Mono', monospace",
-          scale: 0.92,
-          tracking: '0.01em'
-        },
-        {
-          id: 'orbitron',
-          label: 'Orbitron Sci-Fi',
-          family: "'Orbitron', sans-serif",
-          scale: 0.72,
-          tracking: '0.02em'
-        },
-        {
-          id: 'chakrapetch',
-          label: 'Chakra Petch',
-          family: "'Chakra Petch', sans-serif",
-          scale: 0.86,
-          tracking: '0.02em'
-        },
-        {
-          id: 'exo2',
-          label: 'Exo 2 Digital',
-          family: "'Exo 2', sans-serif",
-          scale: 0.86,
-          tracking: '0.02em'
-        },
-        {
-          id: 'jetbrains',
-          label: 'JetBrains Mono',
-          family: "'JetBrains Mono', monospace",
-          scale: 0.82,
-          tracking: '0.00em'
-        },
-        {
-          id: 'Digit',
-          label: 'Digit',
-          family: "'Digit', 'Digital-7 Mono', monospace",
-          scale: 0.92,
-          tracking: '0.02em'
-        },
-        {
-          id: 'Register',
-          label: 'Register',
-          family: "'Register', 'Digital-7 Mono', monospace",
-          scale: 0.78,
-          tracking: '-0.04em'
-        }
-      ];
-
-      function applyDigitalFont(fontId) {
-        const fontObj = DIGITAL_FONTS.find(f => f.id === fontId) || DIGITAL_FONTS[0];
-        const root = document.documentElement;
-        root.style.setProperty('--digital-font', fontObj.family);
-        root.style.setProperty('--digital-scale', String(fontObj.scale));
-        root.style.setProperty('--digital-tracking', fontObj.tracking);
-      }
-
-      // =========================================================================
       // 1. PERSISTENCE & DEFAULT STATE (Timestamp-based for background accuracy)
       // =========================================================================
-      const STORAGE_KEY = 'thai_6mode_clock_state_v2';
+      const STORAGE_KEY = 'thai_6mode_clock_state_v1';
 
       const DEFAULT_MEAL_WINDOWS = {
         bStart: '06:30', bEnd: '09:00',
@@ -926,10 +757,12 @@
         const now = new Date();
         const year = now.getFullYear();
 
+        // Next Jan 1
         const nextNYYear = (now.getMonth() === 0 && now.getDate() === 1 && now.getHours() === 0) ? year : year + 1;
         const nyTarget = new Date(nextNYYear, 0, 1, 0, 0, 0).getTime();
         const nyStart = new Date(nextNYYear - 1, 0, 1, 0, 0, 0).getTime();
 
+        // Next Songkran (April 13)
         let skYear = year;
         const thisYearSK = new Date(year, 3, 13, 0, 0, 0).getTime();
         if (now.getTime() >= thisYearSK) skYear = year + 1;
@@ -950,18 +783,17 @@
 
       const defaultState = {
         activeMode: 1,
-        digitalFont: 'digital7',
         soundEnabled: true,
         zenMode: false,
         mode1: {
-          style: 'colloquial'
+          style: 'colloquial' // 'colloquial' | 'formal'
         },
         mode2: {
-          subMode: 'normal',
+          subMode: 'normal', // 'normal' | 'meal' | 'circadian'
           mealWindows: { ...DEFAULT_MEAL_WINDOWS }
         },
         mode3: {
-          subMode: 'normal',
+          subMode: 'normal', // 'normal' | 'eating' | 'aftermeal'
           timers: {
             normal: { running: false, startTs: null, accumulatedMs: 0, laps: [] },
             eating: { running: false, startTs: null, accumulatedMs: 0, laps: [] },
@@ -988,13 +820,12 @@
 
       function loadState() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('thai_6mode_clock_state_v1');
+          const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return JSON.parse(JSON.stringify(defaultState));
           const parsed = JSON.parse(raw);
           return {
             ...defaultState,
             ...parsed,
-            digitalFont: parsed.digitalFont || 'digital7',
             mode1: { ...defaultState.mode1, ...(parsed.mode1 || {}) },
             mode2: {
               ...defaultState.mode2,
@@ -1029,7 +860,9 @@
       function saveState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (e) {}
+        } catch (e) {
+          // Ignore quota errors
+        }
       }
 
       // =========================================================================
@@ -1207,7 +1040,16 @@
         const h = Math.floor(totalSec / 3600);
         const m = Math.floor((totalSec % 3600) / 60);
         const s = totalSec % 60;
+        const ms_d = Math.max(0, Math.floor(ms / 10) % 100);
         return `${pad2(h)}:${pad2(m)}:${pad2(s)}`;
+      }
+      function formatHMSMS(ms) {
+        const totalSec = Math.max(0, Math.floor(ms / 1000));
+        const h = Math.floor(totalSec / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        const ms_d = Math.max(0, Math.floor(ms / 10) % 100);
+        return `${pad2(h)}:${pad2(m)}:${pad2(s)}.${pad2(ms_d)}`;
       }
 
       function formatFullThaiDate(dateObj, formal = false) {
@@ -1283,7 +1125,7 @@
         for (const w of windows) {
           if (curMins >= w.start && curMins <= w.end) {
             return {
-              color: '#10B981',
+              color: '#10B981', // Emerald Green
               dotClass: 'bg-emerald-500',
               title: `ช่วงเวลากินที่เหมาะสม (${w.name})`,
               desc: 'ระบบย่อยทำงานเต็มที่ เหมาะสำหรับมื้ออาหารหลัก',
@@ -1295,7 +1137,7 @@
         for (const w of windows) {
           if ((curMins >= w.start - 30 && curMins < w.start) || (curMins > w.end && curMins <= w.end + 30)) {
             return {
-              color: '#F59E0B',
+              color: '#F59E0B', // Amber Yellow
               dotClass: 'bg-amber-500',
               title: `ช่วงเตรียมตัว / มื้อเบา (${w.name})`,
               desc: 'ดื่มน้ำเปล่าหรือทานอาหารย่อยง่ายเบาๆ',
@@ -1306,7 +1148,7 @@
 
         const isLateNight = curMins >= 20 * 60 + 30 || curMins < 6 * 60;
         return {
-          color: '#EF4444',
+          color: '#EF4444', // Coral Red
           dotClass: 'bg-red-500',
           title: isLateNight ? 'ช่วงดึก: พักระบบย่อย / งดอาหาร' : 'ช่วงเว้นมื้อ: พักกระเพาะอาหาร',
           desc: isLateNight ? 'ควรหลีกเลี่ยงมื้อหนักเพื่อให้หลับลึกและซ่อมแซมร่างกาย' : 'จิบน้ำเปล่า ปล่อยให้อินซูลินลดระดับลง',
@@ -1388,7 +1230,7 @@
           display.style.color = '#22D3EE';
           dotEl.className = 'w-3 h-3 rounded-full bg-cyan-400 shrink-0';
           titleEl.textContent = 'โหมดนาฬิกาดิจิตอลปกติ';
-          descEl.textContent = 'แสดงเวลาปัจจุบันด้วยตัวเลข 7-Segment คมชัดสบายตา';
+          descEl.textContent = 'แสดงเวลาปัจจุบันด้วยฟอนต์ Digital-7 Mono คมชัดสบายตา';
           badgeEl.textContent = 'STANDARD';
         } else if (sub === 'meal') {
           const info = getMealWindowStatus(now);
@@ -1408,150 +1250,12 @@
       }
 
       // =========================================================================
-      // 7. MODE 3 RENDERING (Stopwatch: Normal / Eating 0-100m / After-meal 0-16h)
-      //    6 Colors: Red (#EF4444), Orange (#FB923C), Yellow (#FACC15),
-      //              Green (#10B981), Blue (#38BDF8), Purple (#A855F7)
+      // 7. MODE 3 RENDERING (Stopwatch: Normal / Eating / After-meal)
       // =========================================================================
-      function renderMode3ScaleMarkers(sub) {
-        const ticksEl = document.getElementById('m3-stage-ticks');
-        const scaleEl = document.getElementById('m3-stage-scale');
-        if (!ticksEl || !scaleEl) return;
-
-        let maxVal = 100;
-        let step = 10;
-        if (sub === 'aftermeal') {
-          maxVal = 16;
-          step = 1;
-        }
-
-        const tickHtml = [];
-        const labelHtml = [];
-
-        for (let v = 0; v <= maxVal; v += step) {
-          const pct = (v / maxVal) * 100;
-          if (v > 0 && v < maxVal) {
-            tickHtml.push(
-              `<span class="absolute top-0 bottom-0 w-px bg-black/60" style="left: ${pct}%;"></span>`
-            );
-          }
-
-          let alignClass = '-translate-x-1/2';
-          if (v === 0) alignClass = 'translate-x-0';
-          else if (v === maxVal) alignClass = '-translate-x-full';
-
-          labelHtml.push(
-            `<span class="absolute top-0.5 ${alignClass} text-[15px] sm:text-[20px] font-mono text-zinc-300 leading-none" style="left: ${pct}%; font-family: 'Gill Sans'; font-weight: 500;">${v}</span>`
-          );
-        }
-
-        ticksEl.innerHTML = tickHtml.join('');
-        scaleEl.innerHTML = labelHtml.join('');
-      }
-
       function getStopwatchElapsedMs(subKey, nowMs) {
         const t = state.mode3.timers[subKey];
         if (!t) return 0;
         return t.accumulatedMs + (t.running && t.startTs ? Math.max(0, nowMs - t.startTs) : 0);
-      }
-
-      function getEatingStageInfo(mins) {
-        // 6 Colors across 0 - 100 minutes: Orange -> Yellow -> Green -> Blue -> Purple -> Red
-        if (mins < 10) {
-          return {
-            color: '#EF4444', // Red
-            title: '0–10 นาที: เพิ่งเริ่มทาน ค่อยๆ เคี้ยวให้ละเอียด',
-            desc: 'เคี้ยวอาหารคำละ 20–30 ครั้ง ช่วยลดภาระกระเพาะอาหาร',
-            pill: 'เริ่มต้น (สีแดง)'
-          };
-        }
-          if (mins < 15) {
-          return {
-            color: '#FB923C', // Orange
-            title: '10–15 นาที: เริ่มทานไปไม่นาน ค่อยๆ เคี้ยวให้ละเอียด',
-            desc: 'เคี้ยวอาหารคำละ 20–30 ครั้ง ช่วยลดภาระกระเพาะอาหาร',
-            pill: 'เคี้ยวต่ออีกนิด (สีส้ม)'
-          };
-        }
-        if (mins < 20) {
-          return {
-            color: '#FACC15', // Yellow
-            title: '15–20 นาที: กำลังทานต่อเนื่อง ร่างกายเริ่มรับรู้ความอิ่ม',
-            desc: 'ทานช้าๆ อย่างสม่ำเสมอ สมองกำลังประมวลผลสัญญาณความอิ่ม',
-            pill: 'กำลังดี (สีเหลือง)'
-          };
-        }
-        if (mins <= 30) {
-          return {
-            color: '#10B981', // Green
-            title: '20–30 นาที: ช่วงเวลาทอง เหมาะสมที่สุด',
-            desc: 'ฮอร์โมนความอิ่ม (Leptin) ทำงานเต็มที่ อิ่มพอดีไม่แน่นท้อง',
-            pill: 'เหมาะสมที่สุด (สีเขียว)'
-          };
-        }
-        if (mins <= 60) {
-          return {
-            color: '#38BDF8', // Blue
-            title: '30–60 นาที: ทานนานพอสมควร เริ่มสังเกตความอิ่ม',
-            desc: 'ประเมินความอิ่มของร่างกาย หากอิ่มประมาณ 80% ควรเตรียมหยุด',
-            pill: 'สังเกตอิ่ม (สีฟ้า)'
-          };
-        }
-        return {
-            color: '#A855F7', // Purple
-            title: '60++ นาที: ทานค่อนข้างนาน ควรทยอยหยุดทาน',
-            desc: 'ลดปริมาณคำอาหารลงและจิบน้ำเปล่าเพื่อปิดท้ายมื้อ',
-            pill: 'ควรทยอยหยุด (สีม่วง)'
-        };
-      }
-
-      function getAfterMealStageInfo(mins) {
-        // 6 Colors across 0 - 16 hours: Red -> Orange -> Yellow -> Green -> Blue -> Purple
-        if (mins < 30) {
-          return {
-            color: '#EF4444', // Red
-            title: '0–30 นาทีหลังทาน: ห้ามนอนราบ ป้องกันกรดไหลย้อน',
-            desc: 'นั่งตัวตรงหรือพักผ่อนในท่าตั้งตรง หลีกเลี่ยงการเอนตัวนอนทันที',
-            pill: 'ห้ามนอนราบ (สีแดง)'
-          };
-        }
-        if (mins < 60) {
-          return {
-            color: '#FB923C', // Orange
-            title: '30–60 นาทีหลังทาน: เดินย่อยเบาๆ หลีกเลี่ยงกิจกรรมหนัก',
-            desc: 'เดินช้าๆ เบาๆ 10–15 นาที ช่วยกระตุ้นการย่อยและคุมระดับน้ำตาล',
-            pill: 'เดินย่อยเบาๆ (สีส้ม)'
-          };
-        }
-        if (mins < 120) {
-          return {
-            color: '#FACC15', // Yellow
-            title: '1–2 ชั่วโมงหลังทาน: กระเพาะกำลังย่อยอาหารอย่างเต็มที่',
-            desc: 'เลือดกำลังไหลเวียนไปเลี้ยงระบบย่อยอาหาร ควรพักผ่อนสบายๆ',
-            pill: 'กำลังย่อย (สีเหลือง)'
-          };
-        }
-        if (mins < 240) {
-          return {
-            color: '#10B981', // Green
-            title: '2–4 ชั่วโมงหลังทาน: อาหารย่อยเสร็จสมบูรณ์แล้ว',
-            desc: 'กระเพาะอาหารเบาลง สามารถออกกำลังกายหรือเข้านอนได้อย่างสบายท้อง',
-            pill: 'ย่อยสมบูรณ์ (สีเขียว)'
-          };
-        }
-        if (mins < 480) {
-          return {
-            color: '#38BDF8', // Blue
-            title: '4–8 ชั่วโมงหลังทาน: ท้องว่างระดับปกติ พร้อมรับมื้อถัดไป',
-            desc: 'ระดับอินซูลินลดลงสู่ปกติ เหมาะสำหรับมื้อถัดไปหรือช่วงพักท้อง',
-            pill: 'พร้อมมื้อถัดไป (สีฟ้า)'
-          };
-        }
-        return {
-          color: '#A855F7', // Purple
-          title: '8–16+ ชั่วโมงหลังทาน: ช่วงฟาสติ้ง / พักระบบย่อยระยะยาว',
-          desc: 'ร่างกายเข้าสู่โหมดฟื้นฟูเซลล์และเผาผลาญไขมันสะสม (Fasting)',
-          pill: 'ช่วงฟาสติ้ง (สีม่วง)'
-        };
       }
 
       function updateMode3(nowMs) {
@@ -1559,7 +1263,6 @@
         const t = state.mode3.timers[sub];
         const elapsedMs = getStopwatchElapsedMs(sub, nowMs);
 
-        const timeWrapper = document.getElementById('m3-time-wrapper');
         const mainEl = document.getElementById('m3-time-main');
         const msEl = document.getElementById('m3-time-ms');
         const titleEl = document.getElementById('m3-status-title');
@@ -1568,62 +1271,97 @@
         const pillEl = document.getElementById('m3-stage-pill');
         const barWrap = document.getElementById('m3-stage-bar-wrap');
         const barEl = document.getElementById('m3-stage-bar');
-        const unitLeftEl = document.getElementById('m3-scale-unit-left');
-        const currentBadgeEl = document.getElementById('m3-scale-current-badge');
+        const scaleEl = document.getElementById('m3-stage-scale');
 
-        mainEl.textContent = formatHMS(elapsedMs);
+        mainEl.textContent = formatHMSMS(elapsedMs);
         msEl.textContent = '.' + pad2(Math.floor((elapsedMs % 1000) / 10));
 
         const mins = elapsedMs / 60000;
 
         if (sub === 'normal') {
-          timeWrapper.style.color = '#FFFFFF';
-          dotEl.style.backgroundColor = '#22D3EE';
+          mainEl.style.color = '#FFFFFF';
+          dotEl.className = 'w-3 h-3 rounded-full bg-cyan-400 shrink-0';
           titleEl.textContent = 'จับเวลาปกติ (Stopwatch)';
           descEl.textContent = 'บันทึกเวลาต่อเนื่องแม้สลับไปใช้แอปอื่น';
           pillEl.textContent = t.running ? 'กำลังจับเวลา' : (elapsedMs > 0 ? 'หยุดชั่วคราว' : 'พร้อมเริ่ม');
-          pillEl.style.color = '#D4D4D8';
-          pillEl.style.borderColor = '#27272A';
           barWrap.classList.add('hidden');
         } else if (sub === 'eating') {
           barWrap.classList.remove('hidden');
-          const pct = Math.min(100, (mins / 100) * 100);
-          const stage = getEatingStageInfo(mins);
-
-          timeWrapper.style.color = stage.color;
-          dotEl.style.backgroundColor = stage.color;
+          scaleEl.innerHTML = '<span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>60</span><span>70</span><span>80</span><span>90</span>';
+          const pct = Math.min(100, (mins / 90) * 100);
           barEl.style.width = `${pct}%`;
-          barEl.style.backgroundColor = stage.color;
 
-          titleEl.textContent = stage.title;
-          descEl.textContent = stage.desc;
-          pillEl.textContent = stage.pill;
-          pillEl.style.color = stage.color;
-          pillEl.style.borderColor = stage.color;
-
-          unitLeftEl.textContent = 'สเกลเวลากินอาหาร (หน่วย: นาที)';
-          currentBadgeEl.textContent = `${Math.floor(mins)} / 100 นาที`;
-          currentBadgeEl.style.color = stage.color;
+          if (mins < 15) {
+            mainEl.style.color = '#FBBF24';
+            barEl.className = 'h-full bg-amber-400 transition-all duration-300';
+            dotEl.className = 'w-3 h-3 rounded-full bg-amber-400 shrink-0';
+            titleEl.textContent = '0–15 นาที: เพิ่งเริ่มทาน ค่อยๆ เคี้ยวให้ละเอียด';
+            descEl.textContent = 'เคี้ยวอาหารคำละ 20–30 ครั้ง ช่วยลดภาระกระเพาะ';
+            pillEl.textContent = 'ช่วงเริ่มต้น';
+          } else if (mins < 20) {
+            mainEl.style.color = '#38BDF8';
+            barEl.className = 'h-full bg-sky-400 transition-all duration-300';
+            dotEl.className = 'w-3 h-3 rounded-full bg-sky-400 shrink-0';
+            titleEl.textContent = '15–20 นาที: กำลังดี ทานช้าๆ อย่างสม่ำเสมอ';
+            descEl.textContent = 'ร่างกายกำลังส่งสัญญาณความอิ่มไปยังสมอง';
+            pillEl.textContent = 'จังหวะดี';
+          } else if (mins <= 30) {
+            mainEl.style.color = '#10B981';
+            barEl.className = 'h-full bg-emerald-500 transition-all duration-300';
+            dotEl.className = 'w-3 h-3 rounded-full bg-emerald-500 shrink-0';
+            titleEl.textContent = '20–30 นาที: ช่วงเวลาทอง เหมาะสมที่สุด';
+            descEl.textContent = 'ฮอร์โมนความอิ่ม (Leptin) ทำงานเต็มที่ อิ่มพอดีไม่แน่นท้อง';
+            pillEl.textContent = 'เหมาะสมที่สุด';
+          } else if (mins <= 60) {
+            mainEl.style.color = '#A3E635';
+            barEl.className = 'h-full bg-lime-400 transition-all duration-300';
+            dotEl.className = 'w-3 h-3 rounded-full bg-lime-400 shrink-0';
+            titleEl.textContent = '30–60 นาที: ทานนานพอสมควรแล้ว สังเกตความอิ่ม';
+            descEl.textContent = 'หากเริ่มรู้สึกอิ่ม 80% ควรทยอยหยุดทาน';
+            pillEl.textContent = 'ควรสังเกตอิ่ม';
+          } else {
+            mainEl.style.color = '#EF4444';
+            barEl.className = 'h-full bg-red-500 transition-all duration-300';
+            dotEl.className = 'w-3 h-3 rounded-full bg-red-500 shrink-0';
+            titleEl.textContent = 'เกิน 60 นาทีแล้ว: ควรหยุดพักการทาน';
+            descEl.textContent = 'การทานนานเกินไปอาจทำให้รับพลังงานเกินความจำเป็น';
+            pillEl.textContent = 'เกินเวลาแนะนำ';
+          }
         } else if (sub === 'aftermeal') {
           barWrap.classList.remove('hidden');
-          const hours = mins / 60;
-          const pct = Math.min(100, (hours / 16) * 100);
-          const stage = getAfterMealStageInfo(mins);
-
-          timeWrapper.style.color = stage.color;
-          dotEl.style.backgroundColor = stage.color;
+          scaleEl.innerHTML = '<span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span>';
+          const pct = Math.min(100, (mins / (60*18)) * 100);
           barEl.style.width = `${pct}%`;
-          barEl.style.backgroundColor = stage.color;
 
-          titleEl.textContent = stage.title;
-          descEl.textContent = stage.desc;
-          pillEl.textContent = stage.pill;
-          pillEl.style.color = stage.color;
-          pillEl.style.borderColor = stage.color;
-
-          unitLeftEl.textContent = 'สเกลหลังกินอาหาร (หน่วย: ชั่วโมง)';
-          currentBadgeEl.textContent = `${hours.toFixed(1)} / 16 ชั่วโมง`;
-          currentBadgeEl.style.color = stage.color;
+          if (mins < 30) {
+            mainEl.style.color = '#FBBF24';
+            barEl.className = 'h-full bg-amber-400 transition-all duration-300';
+            dotEl.className = 'w-3 h-3 rounded-full bg-amber-400 shrink-0';
+            titleEl.textContent = '0–30 นาทีหลังทาน: ห้ามนอนราบ ป้องกันกรดไหลย้อน';
+            descEl.textContent = 'นั่งตัวตรงหรือเดินช้าๆ เบาๆ 10–15 นาที ช่วยคุมระดับน้ำตาล';
+            pillEl.textContent = 'ห้ามนอนราบ';
+          } else if (mins < 120) {
+            mainEl.style.color = '#38BDF8';
+            barEl.className = 'h-full bg-sky-400 transition-all duration-300';
+            dotEl.className = 'w-3 h-3 rounded-full bg-sky-400 shrink-0';
+            titleEl.textContent = '30 นาที – 2 ชั่วโมง: กระเพาะกำลังย่อยอาหาร';
+            descEl.textContent = 'หลีกเลี่ยงการออกกำลังกายหนัก เลือดกำลังไปเลี้ยงระบบย่อย';
+            pillEl.textContent = 'กำลังย่อย';
+          } else if (mins < 240) {
+            mainEl.style.color = '#10B981';
+            barEl.className = 'h-full bg-emerald-500 transition-all duration-300';
+            dotEl.className = 'w-3 h-3 rounded-full bg-emerald-500 shrink-0';
+            titleEl.textContent = '2–4 ชั่วโมง: อาหารย่อยเกือบสมบูรณ์แล้ว';
+            descEl.textContent = 'สามารถออกกำลังกายหรือนอนหลับได้อย่างสบายท้อง';
+            pillEl.textContent = 'ย่อยเสร็จแล้ว';
+          } else {
+            mainEl.style.color = '#A78BFA';
+            barEl.className = 'h-full bg-violet-400 transition-all duration-300';
+            dotEl.className = 'w-3 h-3 rounded-full bg-violet-400 shrink-0';
+            titleEl.textContent = '4+ ชั่วโมง: กระเพาะว่าง เข้าสู่ช่วงพักระบบย่อย';
+            descEl.textContent = 'พร้อมสำหรับมื้อถัดไปหากอยู่ในช่วงเวลาที่เหมาะสม';
+            pillEl.textContent = 'พร้อมมื้อถัดไป';
+          }
         }
 
         // Update Start/Pause button label
@@ -1689,6 +1427,7 @@
         const startBtn = document.getElementById('m4-btn-start');
         const setupBox = document.getElementById('m4-setup-box');
 
+        // Ceiling seconds while running so 00:00:01 shows until true 0
         const displayMs = (m4.running && remMs > 0) ? Math.ceil(remMs / 1000) * 1000 : remMs;
         displayEl.textContent = formatHMS(displayMs);
 
@@ -1785,6 +1524,7 @@
         document.getElementById('m5-mins').textContent = pad2(mins);
         document.getElementById('m5-secs').textContent = pad2(secs);
 
+        // Accurate progress based on Start Date -> Target Date
         const spanMs = Math.max(1000, ev.targetTs - ev.startTs);
         const elapsedMs = Math.min(spanMs, Math.max(0, nowMs - ev.startTs));
         const pct = (elapsedMs / spanMs) * 100;
@@ -1807,6 +1547,7 @@
         const be = now.getFullYear() + 543;
 
         document.getElementById('m6-weekday').textContent = THAI_DAYS[now.getDay()];
+        // Strict format: D/M/BBBB e.g., 3/12/2569 in Digital-7 Mono
         document.getElementById('m6-date-be').textContent = `${d}/${m}/${be}`;
         document.getElementById('m6-clock-display').textContent = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
       }
@@ -1897,11 +1638,6 @@
 
         document.getElementById('m3-eating-legend').classList.toggle('hidden', sub !== 'eating');
         document.getElementById('m3-aftermeal-legend').classList.toggle('hidden', sub !== 'aftermeal');
-
-        if (sub === 'eating' || sub === 'aftermeal') {
-          renderMode3ScaleMarkers(sub);
-        }
-
         renderMode3Laps();
         updateMode3(Date.now());
       }
@@ -1910,23 +1646,6 @@
       // 12. EVENT LISTENERS WIRING
       // =========================================================================
       function bindEvents() {
-        // Populate & Bind Digital Font Selector
-        const fontSelect = document.getElementById('select-digital-font');
-        fontSelect.innerHTML = DIGITAL_FONTS.map(f =>
-          `<option value="${f.id}" class="bg-zinc-950 text-zinc-100">${f.label}</option>`
-        ).join('');
-        fontSelect.value = state.digitalFont;
-        applyDigitalFont(state.digitalFont);
-
-        fontSelect.addEventListener('change', (e) => {
-          state.digitalFont = e.target.value;
-          applyDigitalFont(state.digitalFont);
-          saveState();
-          playBeep('click');
-          const selectedObj = DIGITAL_FONTS.find(f => f.id === state.digitalFont);
-          showToast(`เปลี่ยนฟอนต์เป็น ${selectedObj ? selectedObj.label : state.digitalFont}`, 'bg-cyan-400');
-        });
-
         // Bottom Mode Navigation
         document.querySelectorAll('.nav-mode-btn').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -2257,6 +1976,7 @@
         const now = new Date();
         const nowMs = now.getTime();
 
+        // Always keep background countdown alarm active even if viewing another mode
         if (state.mode4.running && state.mode4.endTs && nowMs >= state.mode4.endTs) {
           updateMode4(nowMs);
         }
@@ -2280,7 +2000,7 @@
       syncMode6CounterUI();
       switchMainMode(state.activeMode);
 
-      // Run smooth 10ms loop for centiseconds & crisp second transitions
+      // Run smooth 50ms loop for centiseconds & crisp second transitions
       setInterval(tickAll, 10);
     })();
   </script>
