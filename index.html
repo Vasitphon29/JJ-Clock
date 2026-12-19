@@ -2,7 +2,7 @@
 <html lang="th" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>นาฬิกาอัจฉริยะ 8 โหมด | Thai Multi-Mode Clock</title>
 
   <!-- Tailwind CSS -->
@@ -79,7 +79,7 @@
     }
 
     .progress-hero-number {
-      font-size: clamp(2.25rem, 8vw, 4.5rem);
+      font-size: clamp(2.25rem, 7vw, 7.5rem);
     }
 
     .calc-display-number {
@@ -414,15 +414,8 @@
           <span id="m3-time-main" class="font-digital-7 clock-hero-digital text-white transition-colors duration-300">00:00:00</span>
           <span id="m3-time-ms" class="font-digital-7 text-8xl sm:text-8xl text-white ml-1.5" style="display: none;">.00</span>
         </div>
-
-        <!-- Stage Progress Indicator for Eating / After-meal -->
-        <div id="m3-stage-bar-wrap" class="hidden w-full mt-5 px-2 space-y-1.5">
-          <div class="w-full h-7 bg-zinc-900 rounded-full overflow-hidden flex">
-            <div id="m3-stage-bar" class="h-full bg-amber-400 transition-all duration-300" style="width: 0%"></div>
-          </div>
+      </div>
           <div id="m3-stage-scale" class="flex justify-between text-[12px] text-zinc-500" style="font-family: 'Exo 2', 'Prompt'; font-size: 1.10rem; letter-spacing: 0.055em; color: #F4F4F6; text-shadow: 0 0 2px #000000;">
-            <span>0 น.</span><span>5 น.</span><span>15 น. (เหมาะสม)</span><span>30 น.</span><span>45+ น.</span>
-          </div>
         </div>
       </div>
 
@@ -513,15 +506,11 @@
               <div class="text-xs sm:text-sm text-zinc-400">ความคืบหน้าการนับถอยหลัง</div>
               <div id="m4-elapsed-label" class="text-xs text-zinc-500 mt-0.5">ผ่านไปแล้ว 00:00:00 / 00:15:00</div>
             </div>
-            <div id="m4-progress-percent" class="font-digital-7 progress-hero-number text-emerald-400 leading-none">
+            
+          </div>
+          <div id="m4-progress-percent" class="font-digital-7 progress-hero-number text-emerald-400 leading-none" style="text-align: right;">
               0.0%
             </div>
-          </div>
-
-          <!-- Thick High-Contrast Progress Bar -->
-          <div class="w-full h-5 sm:h-6 rounded-full bg-zinc-900 border border-zinc-800 p-0.5 overflow-hidden">
-            <div id="m4-progress-bar" class="h-full rounded-full bg-gradient-to-r from-cyan-500 to-emerald-400 transition-all duration-200" style="width: 0%"></div>
-          </div>
         </div>
       </div>
 
@@ -620,19 +609,15 @@
       <div class="w-full max-w-3xl p-4 sm:p-6 rounded-3xl bg-zinc-950 border border-zinc-900 space-y-3">
         <div class="flex items-end justify-between gap-2">
           <div>
-            <div class="text-xs sm:text-sm text-zinc-300 font-medium">ความคืบหน้าตั้งแต่เริ่มจนถึงเป้าหมาย</div>
-            <div id="m5-start-info" class="text-[11px] sm:text-xs text-zinc-500 mt-0.5">เริ่มนับ: 1 ม.ค. 2569</div>
+            <div class="text-[12px] sm:text-[18px] text-zinc-300 font-medium">ความคืบหน้าตั้งแต่เริ่มจนถึงเป้าหมาย</div>
+            <div id="m5-start-info" class="text-[22px] sm:text-xs text-zinc-500 mt-0.5">เริ่มนับ: 1 ม.ค. 2569</div>
           </div>
-          <div id="m5-progress-percent" class="font-digital-7 progress-hero-number text-amber-400 leading-none">
+          
+        </div>
+<div id="m5-progress-percent" class="font-digital-7 progress-hero-number text-amber-400 leading-none" style="text-align: right;">
             0.00%
           </div>
-        </div>
-
-        <div class="w-full h-5 sm:h-7 rounded-full bg-black border border-zinc-800 p-0.5 overflow-hidden">
-          <div id="m5-progress-bar" class="h-full rounded-full bg-gradient-to-r from-amber-500 via-orange-400 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
-        </div>
-
-        <div class="flex justify-between text-[11px] text-zinc-500">
+        <div class="flex justify-between text-[16px] text-zinc-500">
           <span id="m5-days-passed">ผ่านมาแล้ว 0 วัน</span>
           <span id="m5-days-total">รวมทั้งหมด 365 วัน</span>
         </div>
@@ -1356,9 +1341,6 @@
         const descEl = document.getElementById('m3-status-desc');
         const dotEl = document.getElementById('m3-status-dot');
         const pillEl = document.getElementById('m3-stage-pill');
-        const barWrap = document.getElementById('m3-stage-bar-wrap');
-        const barEl = document.getElementById('m3-stage-bar');
-        const scaleEl = document.getElementById('m3-stage-scale');
 
         mainEl.textContent = formatHMSMS(elapsedMs);
         msEl.textContent = '.' + pad2(Math.floor((elapsedMs % 1000) / 10));
@@ -1371,79 +1353,59 @@
           titleEl.textContent = 'จับเวลาปกติ (Stopwatch)';
           descEl.textContent = 'บันทึกเวลาต่อเนื่องแม้สลับไปใช้แอปอื่น';
           pillEl.textContent = t.running ? 'กำลังจับเวลา' : (elapsedMs > 0 ? 'หยุดชั่วคราว' : 'พร้อมเริ่ม');
-          barWrap.classList.add('hidden');
         } else if (sub === 'eating') {
-          barWrap.classList.remove('hidden');
-          scaleEl.innerHTML = '<span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>60</span><span>70</span><span>80</span><span>90</span>';
-          const pct = Math.min(100, (mins / 90) * 100);
-          barEl.style.width = `${pct}%`;
-
           if (mins < 15) {
             mainEl.style.color = '#FBBF24';
-            barEl.className = 'h-full bg-amber-400 transition-all duration-300';
             dotEl.className = 'w-3 h-3 rounded-full bg-amber-400 shrink-0';
             titleEl.textContent = '0–15 นาที: เพิ่งเริ่มทาน ค่อยๆ เคี้ยวให้ละเอียด';
             descEl.textContent = 'เคี้ยวอาหารคำละ 20–30 ครั้ง ช่วยลดภาระกระเพาะ';
             pillEl.textContent = 'ช่วงเริ่มต้น';
           } else if (mins < 20) {
             mainEl.style.color = '#38BDF8';
-            barEl.className = 'h-full bg-sky-400 transition-all duration-300';
             dotEl.className = 'w-3 h-3 rounded-full bg-sky-400 shrink-0';
             titleEl.textContent = '15–20 นาที: กำลังดี ทานช้าๆ อย่างสม่ำเสมอ';
             descEl.textContent = 'ร่างกายกำลังส่งสัญญาณความอิ่มไปยังสมอง';
             pillEl.textContent = 'จังหวะดี';
           } else if (mins <= 30) {
             mainEl.style.color = '#10B981';
-            barEl.className = 'h-full bg-emerald-500 transition-all duration-300';
             dotEl.className = 'w-3 h-3 rounded-full bg-emerald-500 shrink-0';
             titleEl.textContent = '20–30 นาที: ช่วงเวลาทอง เหมาะสมที่สุด';
             descEl.textContent = 'ฮอร์โมนความอิ่ม (Leptin) ทำงานเต็มที่ อิ่มพอดีไม่แน่นท้อง';
             pillEl.textContent = 'เหมาะสมที่สุด';
           } else if (mins <= 60) {
             mainEl.style.color = '#A3E635';
-            barEl.className = 'h-full bg-lime-400 transition-all duration-300';
             dotEl.className = 'w-3 h-3 rounded-full bg-lime-400 shrink-0';
             titleEl.textContent = '30–60 นาที: ทานนานพอสมควรแล้ว สังเกตความอิ่ม';
             descEl.textContent = 'หากเริ่มรู้สึกอิ่ม 80% ควรทยอยหยุดทาน';
             pillEl.textContent = 'ควรสังเกตอิ่ม';
           } else {
             mainEl.style.color = '#EF4444';
-            barEl.className = 'h-full bg-red-500 transition-all duration-300';
             dotEl.className = 'w-3 h-3 rounded-full bg-red-500 shrink-0';
             titleEl.textContent = 'เกิน 60 นาทีแล้ว: ควรหยุดพักการทาน';
             descEl.textContent = 'การทานนานเกินไปอาจทำให้รับพลังงานเกินความจำเป็น';
             pillEl.textContent = 'เกินเวลาแนะนำ';
           }
         } else if (sub === 'aftermeal') {
-          barWrap.classList.remove('hidden');
-          scaleEl.innerHTML = '<span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span>';
-          const pct = Math.min(100, (mins / (60*18)) * 100);
-          barEl.style.width = `${pct}%`;
-
           if (mins < 30) {
             mainEl.style.color = '#FBBF24';
-            barEl.className = 'h-full bg-amber-400 transition-all duration-300';
             dotEl.className = 'w-3 h-3 rounded-full bg-amber-400 shrink-0';
             titleEl.textContent = '0–30 นาทีหลังทาน: ห้ามนอนราบ ป้องกันกรดไหลย้อน';
             descEl.textContent = 'นั่งตัวตรงหรือเดินช้าๆ เบาๆ 10–15 นาที ช่วยคุมระดับน้ำตาล';
             pillEl.textContent = 'ห้ามนอนราบ';
           } else if (mins < 120) {
             mainEl.style.color = '#38BDF8';
-            barEl.className = 'h-full bg-sky-400 transition-all duration-300';
             dotEl.className = 'w-3 h-3 rounded-full bg-sky-400 shrink-0';
             titleEl.textContent = '30 นาที – 2 ชั่วโมง: กระเพาะกำลังย่อยอาหาร';
             descEl.textContent = 'หลีกเลี่ยงการออกกำลังกายหนัก เลือดกำลังไปเลี้ยงระบบย่อย';
             pillEl.textContent = 'กำลังย่อย';
           } else if (mins < 240) {
             mainEl.style.color = '#10B981';
-            barEl.className = 'h-full bg-emerald-500 transition-all duration-300';
             dotEl.className = 'w-3 h-3 rounded-full bg-emerald-500 shrink-0';
             titleEl.textContent = '2–4 ชั่วโมง: อาหารย่อยเกือบสมบูรณ์แล้ว';
             descEl.textContent = 'สามารถออกกำลังกายหรือนอนหลับได้อย่างสบายท้อง';
             pillEl.textContent = 'ย่อยเสร็จแล้ว';
           } else {
             mainEl.style.color = '#A78BFA';
-            barEl.className = 'h-full bg-violet-400 transition-all duration-300';
             dotEl.className = 'w-3 h-3 rounded-full bg-violet-400 shrink-0';
             titleEl.textContent = '4+ ชั่วโมง: กระเพาะว่าง เข้าสู่ช่วงพักระบบย่อย';
             descEl.textContent = 'พร้อมสำหรับมื้อถัดไปหากอยู่ในช่วงเวลาที่เหมาะสม';
@@ -1509,7 +1471,6 @@
 
         const displayEl = document.getElementById('m4-display');
         const pctEl = document.getElementById('m4-progress-percent');
-        const barEl = document.getElementById('m4-progress-bar');
         const elapsedLabel = document.getElementById('m4-elapsed-label');
         const startBtn = document.getElementById('m4-btn-start');
         const setupBox = document.getElementById('m4-setup-box');
@@ -1523,7 +1484,6 @@
         const pct = (elapsed / total) * 100;
 
         pctEl.textContent = `${pct.toFixed(1)}%`;
-        barEl.style.width = `${pct}%`;
         elapsedLabel.textContent = `ผ่านไปแล้ว ${formatHMS(elapsed)} / ${formatHMS(total)}`;
 
         if (remMs === 0 && total > 0 && !m4.running) {
@@ -1617,7 +1577,6 @@
         const pct = (elapsedMs / spanMs) * 100;
 
         document.getElementById('m5-progress-percent').textContent = `${pct.toFixed(2)}%`;
-        document.getElementById('m5-progress-bar').style.width = `${pct}%`;
 
         const daysPassed = Math.floor(elapsedMs / 86400000);
         const daysTotal = Math.max(1, Math.round(spanMs / 86400000));
