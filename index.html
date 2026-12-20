@@ -12,10 +12,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Prompt:wght@200;300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
-  <!-- Digital-7 Mono and alarm clock Font CDN -->
+
+  <!-- 8 Digital 7-Segment & 14-Segment Font CDNs -->
+  <link href="https://fonts.cdnfonts.com/css/alarm-clock" rel="stylesheet" />
   <link href="https://fonts.cdnfonts.com/css/digital-7-mono" rel="stylesheet" />
-  <link href="https://fonts.cdnfonts.com/css/alarm-clock" rel="stylesheet">
+  <link href="https://fonts.cdnfonts.com/css/digital-7" rel="stylesheet" />
+  <link href="https://fonts.cdnfonts.com/css/seven-segment" rel="stylesheet" />
+  <link href="https://fonts.cdnfonts.com/css/ds-digital" rel="stylesheet" />
+  <link href="https://fonts.cdnfonts.com/css/led-digital-7" rel="stylesheet" />
+  <link href="https://fonts.cdnfonts.com/css/dseg14-classic" rel="stylesheet" />
+  <link href="https://fonts.cdnfonts.com/css/quartz-ms" rel="stylesheet" />
+  <link href="https://fonts.cdnfonts.com/css/digit" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/dseg@0.46.0/css/dseg.css">
+  <link href="https://fonts.cdnfonts.com/css/digital-numbers" rel="stylesheet">
+                
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -23,7 +33,7 @@
         extend: {
           fontFamily: {
             prompt: ['Prompt', 'sans-serif'],
-            digital: ['"alarm clock","Digital-7 Mono"', '"JetBrains Mono"', 'monospace'],
+            digital: ['var(--digital-font)'],
           },
           colors: {
             oled: '#000000',
@@ -37,6 +47,16 @@
   </script>
 
   <style>
+    /* Dynamic Per-Font Normalization Variables (Updated by JS Font Switcher) */
+    :root {
+      --digital-font: 'alarm clock', 'Digital-7 Mono', 'JetBrains Mono', monospace;
+      --digital-scale: 1;
+      --digital-tracking: 0.03em;
+      --digital-line-height: 1;
+      --elev-slot-width: 0.57em;
+      --elev-scale: 1;
+    }
+
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -52,25 +72,26 @@
       min-height: 100dvh;
     }
 
-    /* Digital-7 Mono tabular enforcement so numbers never jitter */
+    /* Normalized 7-Segment / 14-Segment font class */
     .font-digital-7 {
-      font-family: 'alarm clock', 'Digital-7 Mono', 'JetBrains Mono', monospace;
+      font-family: var(--digital-font);
       font-variant-numeric: tabular-nums;
-      letter-spacing: 0.03em;
-      line-height: 1;
+      letter-spacing: var(--digital-tracking);
+      line-height: var(--digital-line-height);
+
     }
 
-    /* Fluid Responsive Typography via clamp() */
+    /* Fluid Responsive Typography via clamp() * per-font scale */
     .clock-hero-digital {
-      font-size: clamp(3.3rem, 15.5vw, 9.5rem);
+      font-size: calc(clamp(3.2rem, 15vw, 9.2rem) * var(--digital-scale));
     }
 
     .clock-medium-digital {
-      font-size: clamp(2.4rem, 11vw, 6.5rem);
+      font-size: calc(clamp(2.4rem, 10.5vw, 6.2rem) * var(--digital-scale));
     }
 
     .clock-countdown-unit {
-      font-size: clamp(2rem, 8.5vw, 4.75rem);
+      font-size: calc(clamp(1.9rem, 8.2vw, 4.6rem) * var(--digital-scale));
     }
 
     .thai-word-hero {
@@ -79,19 +100,19 @@
     }
 
     .progress-hero-number {
-      font-size: clamp(2.25rem, 8vw, 4.5rem);
+      font-size: calc(clamp(2.2rem, 7.6vw, 4.4rem) * var(--digital-scale));
     }
 
     .calc-display-number {
-      font-size: clamp(2.1rem, 9vw, 4rem);
+      font-size: calc(clamp(2.1rem, 8.8vw, 3.9rem) * var(--digital-scale));
     }
 
-    /* Elevator Floor Display (Full-screen OLED) */
+    /* Elevator Floor Display (Full-screen OLED) with per-font slot width & scale */
     .elevator-digit-slot {
-      font-size: clamp(6.5rem, 22vw, 24rem);
-      line-height: 1;
-      width: 0.57em;
-      height: 1.4em;
+      font-size: calc(clamp(6rem, 21vw, 22rem) * var(--elev-scale));
+      line-height: var(--digital-line-height);
+      width: var(--elev-slot-width);
+      height: 1.35em;
     }
 
     .elevator-ghost-digit {
@@ -154,10 +175,41 @@
 <body class="bg-black text-zinc-100 flex flex-col justify-between selection:bg-emerald-500/30 selection:text-emerald-200">
 
   <!-- Toast Notification Banner (No alert() used anywhere) -->
-  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[120] pointer-events-none transition-all duration-300 opacity-0 -translate-y-3">
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[140] pointer-events-none transition-all duration-300 opacity-0 -translate-y-3">
     <div id="toast-box" class="bg-zinc-900/95 border border-zinc-700 text-zinc-100 px-4 py-2.5 rounded-2xl shadow-2xl text-xs sm:text-sm font-medium flex items-center gap-2 backdrop-blur-md">
       <span id="toast-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
       <span id="toast-text">บันทึกเรียบร้อย</span>
+    </div>
+  </div>
+
+  <!-- Font Selector Modal (8 Fonts: 7-Segment & 14-Segment) -->
+  <div id="font-modal-backdrop" class="hidden fixed inset-0 z-[130] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div id="font-modal-panel" class="w-full max-w-2xl max-h-[88dvh] bg-zinc-950 border border-zinc-800 rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-zinc-900 flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-semibold text-white">เลือกฟอนต์ดิจิตอล (8 แบบ)</h2>
+          <p class="text-xs text-zinc-400 mt-0.5">ปรับขนาด ระยะห่าง และช่องเลขชั้นลิฟต์ให้อัตโนมัติตามแต่ละฟอนต์</p>
+        </div>
+        <button id="btn-close-font-modal" type="button" title="ปิดหน้าต่าง"
+          class="w-9 h-9 rounded-xl bg-black border border-zinc-800 hover:border-zinc-600 text-zinc-400 hover:text-white flex items-center justify-center transition active:scale-95">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Font Grid -->
+      <div id="font-grid" class="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto thin-scrollbar">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-5 py-3 border-t border-zinc-900 flex items-center justify-between text-[11px] text-zinc-500">
+        <span>ฟอนต์ภาษาไทยยังคงใช้ <span class="text-zinc-300">Prompt</span> เพื่อความคมชัด</span>
+        <span id="font-modal-current-label" class="text-emerald-400 font-medium">alarm clock</span>
+      </div>
     </div>
   </div>
 
@@ -176,8 +228,19 @@
       </div>
     </div>
 
-    <!-- Hardware / Audio Utility Toggles -->
+    <!-- Hardware / Font / Audio Utility Toggles -->
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <!-- Font Selector Button -->
+      <button id="btn-open-fonts" type="button" title="เปลี่ยนฟอนต์ตัวเลขดิจิตอล (8 ฟอนต์)"
+        class="px-2.5 py-1.5 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-emerald-500/50 text-xs text-emerald-300 flex items-center gap-1.5 transition active:scale-95">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="4 7 4 4 20 4 20 7"></polyline>
+          <line x1="9" y1="20" x2="15" y2="20"></line>
+          <line x1="12" y1="4" x2="12" y2="20"></line>
+        </svg>
+        <span class="hidden sm:inline" id="text-current-font">ฟอนต์</span>
+      </button>
+
       <!-- Test Sound Button (Helps unlock iOS Audio & verify Silent Switch) -->
       <button id="btn-test-sound" type="button" title="ทดสอบเสียงแจ้งเตือน (สำหรับ iPhone/iPad)"
         class="px-2.5 py-1.5 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-cyan-500/50 text-xs text-cyan-400 flex items-center gap-1 transition active:scale-95">
@@ -294,8 +357,8 @@
         </span>
       </div>
 
-      <!-- Main Digital-7 Mono Display -->
-      <div class="w-full max-w-3xl py-6 sm:py-10 px-3 rounded-3xl bg-zinc-950/90 border border-zinc-900 flex flex-col items-center justify-center">
+      <!-- Main Digital Display -->
+      <div class="w-full max-w-3xl py-6 sm:py-10 px-3 rounded-3xl bg-zinc-950/90 border border-zinc-900 flex flex-col items-center justify-center overflow-hidden">
         <div id="m2-clock-display" class="font-digital-7 clock-hero-digital text-cyan-400 select-none transition-colors duration-500">
           16:18:00
         </div>
@@ -441,12 +504,12 @@
       </div>
 
       <!-- Main Stopwatch Display (Fixed max-w-4xl) -->
-      <div class="w-full max-w-4xl py-6 sm:py-9 px-3 rounded-3xl bg-zinc-950/90 border border-zinc-900 flex flex-col items-center justify-center">
+      <div class="w-full max-w-4xl py-6 sm:py-9 px-3 rounded-3xl bg-zinc-950/90 border border-zinc-900 flex flex-col items-center justify-center overflow-hidden">
         <div class="flex items-baseline justify-center flex-wrap">
           <span id="m3-time-main" class="font-digital-7 clock-hero-digital text-white transition-colors duration-300">00:00:00.00</span>
           <span id="m3-time-ms" class="font-digital-7 text-3xl sm:text-5xl text-zinc-400 ml-1 hidden">.00</span>
         </div>
-        <p id="m3-audio-hint" class="hidden mt-3 text-[11px] text-zinc-500 text-center">
+        <p id="m3-audio-hint" class="hidden mt-3 text-[11px] text-zinc-500 text-center" style="display: none;">
           เสียงปี๊บทุก 1 นาที • เสียงลิฟต์ทุก 10 นาที (กินข้าว) / 1 ชม. (หลังกินข้าว) • สำหรับ iPhone โปรดปิดสวิตช์เสียงเงียบด้านข้าง
         </p>
       </div>
@@ -530,7 +593,7 @@
       </div>
 
       <!-- Large Countdown Digital Readout + Large Progress Display -->
-      <div class="w-full max-w-3xl py-5 sm:py-8 px-4 sm:px-6 rounded-3xl bg-zinc-950/90 border border-zinc-900 flex flex-col items-center space-y-5">
+      <div class="w-full max-w-3xl py-5 sm:py-8 px-4 sm:px-6 rounded-3xl bg-zinc-950/90 border border-zinc-900 flex flex-col items-center space-y-5 overflow-hidden">
         <div id="m4-display" class="font-digital-7 clock-hero-digital text-cyan-400 transition-colors">
           00:15:00
         </div>
@@ -620,21 +683,21 @@
         </div>
       </div>
 
-      <!-- Countdown Grid (Days, Hours, Minutes, Seconds in Digital-7 Mono) -->
+      <!-- Countdown Grid (Days, Hours, Minutes, Seconds) -->
       <div class="w-full max-w-3xl grid grid-cols-4 gap-2 sm:gap-3">
-        <div class="p-3 sm:p-5 rounded-2xl bg-zinc-950 border border-zinc-900 text-center">
+        <div class="p-3 sm:p-5 rounded-2xl bg-zinc-950 border border-zinc-900 text-center overflow-hidden">
           <div id="m5-days" class="font-digital-7 clock-countdown-unit text-amber-400">00</div>
           <div class="text-xs sm:text-sm text-zinc-400 mt-1">วัน</div>
         </div>
-        <div class="p-3 sm:p-5 rounded-2xl bg-zinc-950 border border-zinc-900 text-center">
+        <div class="p-3 sm:p-5 rounded-2xl bg-zinc-950 border border-zinc-900 text-center overflow-hidden">
           <div id="m5-hours" class="font-digital-7 clock-countdown-unit text-white">00</div>
           <div class="text-xs sm:text-sm text-zinc-400 mt-1">ชั่วโมง</div>
         </div>
-        <div class="p-3 sm:p-5 rounded-2xl bg-zinc-950 border border-zinc-900 text-center">
+        <div class="p-3 sm:p-5 rounded-2xl bg-zinc-950 border border-zinc-900 text-center overflow-hidden">
           <div id="m5-mins" class="font-digital-7 clock-countdown-unit text-white">00</div>
           <div class="text-xs sm:text-sm text-zinc-400 mt-1">นาที</div>
         </div>
-        <div class="p-3 sm:p-5 rounded-2xl bg-zinc-950 border border-zinc-900 text-center">
+        <div class="p-3 sm:p-5 rounded-2xl bg-zinc-950 border border-zinc-900 text-center overflow-hidden">
           <div id="m5-secs" class="font-digital-7 clock-countdown-unit text-cyan-400">00</div>
           <div class="text-xs sm:text-sm text-zinc-400 mt-1">วินาที</div>
         </div>
@@ -661,8 +724,8 @@
 
     <!-- ==================== MODE 6: DESK CLOCK ONLY ==================== -->
     <section id="view-mode-6" class="mode-view hidden w-full flex flex-col items-center justify-center space-y-4 sm:space-y-6">
-      <!-- Desk Clock Card (Digital-7 Mono + D/M/BBBB) -->
-      <div class="w-full max-w-3xl p-6 sm:p-12 rounded-3xl bg-zinc-950 border border-zinc-900 flex flex-col items-center text-center relative shadow-2xl">
+      <!-- Desk Clock Card (D/M/BBBB) -->
+      <div class="w-full max-w-3xl p-6 sm:p-12 rounded-3xl bg-zinc-950 border border-zinc-900 flex flex-col items-center text-center relative shadow-2xl overflow-hidden">
         <!-- Zen Full Desk Toggle -->
         <button type="button" id="m6-zen-btn" title="ซ่อนแถบเมนูเพื่อตั้งโต๊ะ"
           class="absolute top-3 right-3 px-2.5 py-1.5 rounded-xl bg-black border border-zinc-800 hover:border-zinc-700 text-[11px] text-zinc-400 flex items-center gap-1 transition">
@@ -675,7 +738,7 @@
           <span id="m6-zen-text">โหมดตั้งโต๊ะเต็มจอ</span>
         </button>
 
-        <!-- Day of Week & D/M/BBBB Buddhist Date in Digital-7 Mono -->
+        <!-- Day of Week & D/M/BBBB Buddhist Date -->
         <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mt-5 sm:mt-2">
           <span id="m6-weekday" class="text-base sm:text-xl text-zinc-400 font-prompt">วันพฤหัสบดี</span>
           <span class="text-zinc-700">•</span>
@@ -802,7 +865,7 @@
         <!-- Left spacer keeps digits visually centered on wide screens -->
         <div class="hidden sm:block w-12 md:w-16 shrink-0" aria-hidden="true"></div>
 
-        <!-- Four Fixed-Width 7-Segment Digit Slots -->
+        <!-- Four Fixed-Width 7-Segment/14-Segment Digit Slots -->
         <div id="m3-elevator-floor-group" class="flex items-center justify-center mx-auto">
           <div class="relative elevator-digit-slot flex items-center justify-center font-digital-7">
             <span class="elevator-ghost-digit select-none pointer-events-none" aria-hidden="true">8</span>
@@ -903,6 +966,188 @@
       'use strict';
 
       // =========================================================================
+      // 0. 8 DIGITAL FONTS CATALOG (7-Segment & 14-Segment with Auto-Normalization)
+      // =========================================================================
+      const DIGITAL_FONTS = [
+        {
+          id: 'alarm-clock',
+          name: 'Alarm Clock',
+          type: '7-Segment',
+          family: "'alarm clock', 'Digital-7 Mono', 'JetBrains Mono', monospace",
+          scale: 1.0,
+          tracking: '0.03em',
+          lineHeight: 0.7,
+          elevSlotWidth: '0.57em',
+          elevScale: 1.0
+        },
+        {
+          id: 'digital-7-mono',
+          name: 'Digital-7 Mono',
+          type: '7-Segment Mono',
+          family: "'Digital-7 Mono', 'JetBrains Mono', monospace",
+          scale: 1.08,
+          tracking: '0.04em',
+          lineHeight: 0.68,
+          elevSlotWidth: '0.58em',
+          elevScale: 1.05
+        },
+        {
+          id: 'Digit',
+          name: 'Digit',
+          type: '7-Segment',
+          family: "'Digit','Digital-7', 'Digital-7 Mono', monospace",
+          scale: 1.00,
+          tracking: '0.03em',
+          lineHeight: 0.78,
+          elevSlotWidth: '0.58em',
+          elevScale: 1.08
+        },
+        {
+          id: 'DSEG7-Modern',
+          name: 'DSEG7-Modern',
+          type: '7-Segment',
+          family: "'DSEG7-Modern','Seven Segment', 'Digital-7 Mono', monospace",
+          scale: 0.75,
+          tracking: '0.02em',
+          lineHeight: 1.02,
+          elevSlotWidth: '0.75em',
+          elevScale: 0.96
+        },
+        {
+          id: 'Digital Numbers',
+          name: 'Digital-Numbers',
+          type: '7-Segment',
+          family: "'Digital Numbers','DS-Digital', 'Digital-7 Mono', monospace",
+          scale: 0.76,
+          tracking: '-0.02em',
+          lineHeight: 0.98,
+          elevSlotWidth: '0.73em',
+          elevScale: 1.0
+        },
+        {
+          id: 'DSEG7-Classic',
+          name: 'DSEG7-Classic',
+          type: '7-Segment Classic',
+          family: "'DSEG7-Classic','LED Digital-7', 'Digital-7 Mono', monospace",
+          scale: 0.82,
+          tracking: '0.02em',
+          lineHeight: 1.05,
+          elevSlotWidth: '0.78em',
+          elevScale: 0.88
+        },
+        {
+          id: 'dseg14-classic',
+          name: 'DSEG14 Classic',
+          type: '14-Segment',
+          family: "'DSEG14 Classic', 'Digital-7 Mono', monospace",
+          scale: 0.75,
+          tracking: '0.04em',
+          lineHeight: 1.08,
+          elevSlotWidth: '0.78em',
+          elevScale: 0.78
+        },
+        {
+          id: 'quartz-ms',
+          name: 'Quartz MS',
+          type: '14-Segment Retro',
+          family: "'Quartz MS', 'Digital-7 Mono', monospace",
+          scale: 0.90,
+          tracking: '0.03em',
+          lineHeight: 1.06,
+          elevSlotWidth: '0.68em',
+          elevScale: 0.86
+        }
+      ];
+
+      function getFontById(fontId) {
+        return DIGITAL_FONTS.find(f => f.id === fontId) || DIGITAL_FONTS[0];
+      }
+
+      function applyDigitalFont(fontId, notify = false) {
+        const font = getFontById(fontId);
+        const root = document.documentElement;
+        root.style.setProperty('--digital-font', font.family);
+        root.style.setProperty('--digital-scale', String(font.scale));
+        root.style.setProperty('--digital-tracking', font.tracking);
+        root.style.setProperty('--digital-line-height', String(font.lineHeight));
+        root.style.setProperty('--elev-slot-width', font.elevSlotWidth);
+        root.style.setProperty('--elev-scale', String(font.elevScale));
+
+        const headerLabel = document.getElementById('text-current-font');
+        if (headerLabel) headerLabel.textContent = 'ฟอนต์';
+        const modalLabel = document.getElementById('font-modal-current-label');
+        if (modalLabel) modalLabel.textContent = `${font.name} (${font.type})`;
+
+        if (notify) {
+          showToast(`เปลี่ยนฟอนต์เป็น ${font.name} (${font.type})`, 'bg-emerald-400');
+        }
+      }
+
+      function renderFontGrid() {
+        const grid = document.getElementById('font-grid');
+        if (!grid) return;
+        const activeId = state.selectedFont || 'alarm-clock';
+
+        grid.innerHTML = DIGITAL_FONTS.map(font => {
+          const isActive = font.id === activeId;
+          return `
+            <button type="button" data-font-id="${font.id}"
+              class="font-option-btn w-full text-left p-3.5 rounded-2xl border transition active:scale-[0.98] flex flex-col gap-2 ${
+                isActive
+                  ? 'bg-emerald-500/10 border-emerald-500/70 shadow-lg shadow-emerald-950/30'
+                  : 'bg-black border-zinc-800 hover:border-zinc-600'
+              }">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-sm font-medium ${isActive ? 'text-emerald-300' : 'text-zinc-200'} truncate">${font.name}</div>
+                  <div class="text-[11px] text-zinc-500">${font.type} • Scale ${font.scale}x</div>
+                </div>
+                <span class="px-2 py-0.5 rounded-lg text-[10px] font-medium shrink-0 ${
+                  isActive
+                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                    : 'bg-zinc-900 text-zinc-400 border border-zinc-800'
+                }">
+                  ${isActive ? 'ใช้งานอยู่' : 'เลือก'}
+                </span>
+              </div>
+              <div class="w-full py-2.5 px-3 rounded-xl bg-zinc-950 border border-zinc-900 flex items-center justify-between gap-2 overflow-hidden">
+                <span style="font-family: ${font.family}; font-size: calc(1.55rem * ${font.scale}); letter-spacing: ${font.tracking}; line-height: ${font.lineHeight};"
+                  class="${isActive ? 'text-emerald-400' : 'text-cyan-400'} tabular-nums select-none">
+                  12:34:56
+                </span>
+                <span style="font-family: ${font.family}; font-size: calc(1.3rem * ${font.elevScale}); letter-spacing: ${font.tracking}; line-height: ${font.lineHeight};"
+                  class="text-amber-400/90 tabular-nums select-none">
+                  88
+                </span>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('.font-option-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            unlockAudio();
+            const chosenId = btn.dataset.fontId;
+            state.selectedFont = chosenId;
+            saveState();
+            applyDigitalFont(chosenId, true);
+            renderFontGrid();
+            closeFontModal();
+            playBeep('click');
+          });
+        });
+      }
+
+      function openFontModal() {
+        renderFontGrid();
+        document.getElementById('font-modal-backdrop').classList.remove('hidden');
+      }
+
+      function closeFontModal() {
+        document.getElementById('font-modal-backdrop').classList.add('hidden');
+      }
+
+      // =========================================================================
       // 1. PERSISTENCE & DEFAULT STATE (Timestamp-based for background accuracy)
       // =========================================================================
       const STORAGE_KEY = 'thai_6mode_clock_state_v1';
@@ -941,6 +1186,7 @@
 
       const defaultState = {
         activeMode: 1,
+        selectedFont: 'alarm-clock',
         soundEnabled: true,
         zenMode: false,
         mode1: {
@@ -998,6 +1244,7 @@
           return {
             ...defaultState,
             ...parsed,
+            selectedFont: parsed.selectedFont || 'alarm-clock',
             mode1: { ...defaultState.mode1, ...(parsed.mode1 || {}) },
             mode2: {
               ...defaultState.mode2,
@@ -1059,7 +1306,6 @@
             if (!Ctx) return null;
             audioCtx = new Ctx();
           }
-          // iOS 17+ Audio Session API: hint 'playback' so audio works more reliably
           if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
             try {
               navigator.audioSession.type = 'playback';
@@ -1071,10 +1317,6 @@
         }
       }
 
-      /**
-       * Unlocks Web Audio API on iPhone/iPad (iOS Safari).
-       * Must be called inside a user gesture (pointerdown / touchstart / click).
-       */
       function unlockAudio() {
         try {
           const ctx = getSharedAudioContext();
@@ -1085,7 +1327,6 @@
           }
 
           if (!audioUnlocked) {
-            // Play a 1-sample silent buffer to permanently unlock iOS audio hardware
             const buffer = ctx.createBuffer(1, 1, 22050);
             const source = ctx.createBufferSource();
             source.buffer = buffer;
@@ -1096,7 +1337,6 @@
         } catch (e) {}
       }
 
-      // Attach one-time passive unlock listeners on first user gesture
       ['pointerdown', 'touchstart', 'click'].forEach(evtName => {
         document.addEventListener(evtName, unlockAudio, { once: true, passive: true });
       });
@@ -1113,7 +1353,6 @@
           const now = ctx.currentTime;
 
           if (type === 'elevator') {
-            // Two-tone elevator ding-dong (880Hz -> 659.25Hz)
             const notes = [
               { freq: 880, start: 0, dur: 0.55 },
               { freq: 659.25, start: 0.28, dur: 0.75 }
@@ -1132,7 +1371,6 @@
               osc.stop(now + start + dur + 0.04);
             });
           } else if (type === 'elevator-change-floor') {
-            // Crisp single-tone floor chime (880Hz)
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
             osc.type = 'sine';
@@ -1174,10 +1412,6 @@
         } catch (e) {}
       }
 
-      /**
-       * Plays the 1-minute synthesized beep using the shared AudioContext.
-       * Safe for iPhone/iPad (no longer creates a new suspended AudioContext).
-       */
       function playSynthesizedSound(repeatCount = 1, repeatGap = 0.50) {
         if (!state.soundEnabled) return;
         try {
@@ -1531,10 +1765,11 @@
 
         const sub = state.mode2.subMode;
         if (sub === 'normal') {
+          const curFont = getFontById(state.selectedFont);
           display.style.color = '#22D3EE';
           dotEl.className = 'w-3 h-3 rounded-full bg-cyan-400 shrink-0';
           titleEl.textContent = 'โหมดนาฬิกาดิจิตอลปกติ';
-          descEl.textContent = 'แสดงเวลาปัจจุบันด้วยฟอนต์ Digital-7 Mono คมชัดสบายตา';
+          descEl.textContent = `แสดงเวลาปัจจุบันด้วยฟอนต์ ${curFont.name} (${curFont.type})`;
           badgeEl.textContent = 'STANDARD';
         } else if (sub === 'meal') {
           const info = getMealWindowStatus(now);
@@ -1562,7 +1797,6 @@
         return t.accumulatedMs + (t.running && t.startTs ? Math.max(0, nowMs - t.startTs) : 0);
       }
 
-      // Separate milestone trackers so 1-min beep and 10-min / 1-hr ding-dong never conflict
       const elevatorLastMilestone = {
         eatingMin: 0,
         eating10m: 0,
@@ -1692,7 +1926,6 @@
           }
         }
 
-        // Update Start/Pause button label
         const startBtn = document.getElementById('m3-btn-start');
         if (t.running) {
           startBtn.textContent = 'หยุดชั่วคราว';
@@ -1702,7 +1935,6 @@
           startBtn.className = 'flex-1 min-w-[130px] py-3.5 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-sm sm:text-base transition active:scale-95 shadow-lg shadow-emerald-950/50';
         }
 
-        // Separate Milestone Sound Alerts (1-min beep vs 10-min / 1-hr elevator ding-dong)
         if (sub === 'eating' && t.running) {
           const totalMins = Math.floor(elapsedMs / 60000);
           const milestone10m = Math.floor(totalMins / 10);
@@ -1729,7 +1961,6 @@
           }
         }
 
-        // Update Elevator Overlay UI
         if (sub === 'eating' || sub === 'aftermeal') {
           const thouEl = document.getElementById('m3-elevator-thou');
           const hundEl = document.getElementById('m3-elevator-hund');
@@ -2273,6 +2504,25 @@
       // 14. EVENT LISTENERS WIRING
       // =========================================================================
       function bindEvents() {
+        // Font Selector Modal Controls
+        document.getElementById('btn-open-fonts').addEventListener('click', () => {
+          unlockAudio();
+          playBeep('click');
+          openFontModal();
+        });
+        document.getElementById('btn-close-font-modal').addEventListener('click', closeFontModal);
+        document.getElementById('font-modal-backdrop').addEventListener('click', (e) => {
+          if (e.target.id === 'font-modal-backdrop') closeFontModal();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            const modal = document.getElementById('font-modal-backdrop');
+            if (modal && !modal.classList.contains('hidden')) {
+              closeFontModal();
+            }
+          }
+        });
+
         // Test Sound Button (Header)
         document.getElementById('btn-test-sound').addEventListener('click', () => {
           unlockAudio();
@@ -2733,7 +2983,6 @@
         const now = new Date();
         const nowMs = now.getTime();
 
-        // Always keep background countdown alarm & Mode 3 sound alerts active
         if (state.mode4.running && state.mode4.endTs && nowMs >= state.mode4.endTs) {
           updateMode4(nowMs);
         }
@@ -2748,7 +2997,8 @@
         }
       }
 
-      // Initialize UI & sync milestones on Load
+      // Initialize Font, UI & sync milestones on Load
+      applyDigitalFont(state.selectedFont || 'alarm-clock', false);
       bindEvents();
       syncMilestonesForSub('eating', getStopwatchElapsedMs('eating', Date.now()));
       syncMilestonesForSub('aftermeal', getStopwatchElapsedMs('aftermeal', Date.now()));
@@ -2761,7 +3011,7 @@
       renderCalcHistory();
       switchMainMode(state.activeMode);
 
-      // Run smooth 33ms loop (~30fps) for crisp centiseconds without excessive DOM thrashing
+      // Run smooth 33ms loop (~30fps)
       setInterval(tickAll, 33);
     })();
   </script>
