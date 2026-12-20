@@ -88,10 +88,10 @@
 
     /* Elevator Floor Display (Full-screen OLED) */
     .elevator-digit-slot {
-      font-size: clamp(8.5rem, 27vw, 27rem);
+      font-size: clamp(6.5rem, 22vw, 24rem);
       line-height: 1;
       width: 0.57em;
-      height: 1.55em;
+      height: 1.4em;
     }
 
     .elevator-ghost-digit {
@@ -100,8 +100,8 @@
     }
 
     .elevator-arrow-svg {
-      width: clamp(3rem, 9.5vw, 6.5rem);
-      height: clamp(3rem, 9.5vw, 6.5rem);
+      width: clamp(2.75rem, 8.5vw, 6rem);
+      height: clamp(2.75rem, 8.5vw, 6rem);
     }
 
     @keyframes elevator-blink-3 {
@@ -134,11 +134,6 @@
       border-radius: 9999px;
     }
 
-    /* Subtle glow utility */
-    .digital-glow {
-      text-shadow: 0 0 24px currentColor;
-    }
-
     /* Date/time input styling for pure dark mode */
     input[type="datetime-local"]::-webkit-calendar-picker-indicator,
     input[type="time"]::-webkit-calendar-picker-indicator {
@@ -159,7 +154,7 @@
 <body class="bg-black text-zinc-100 flex flex-col justify-between selection:bg-emerald-500/30 selection:text-emerald-200">
 
   <!-- Toast Notification Banner (No alert() used anywhere) -->
-  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 -translate-y-3">
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[120] pointer-events-none transition-all duration-300 opacity-0 -translate-y-3">
     <div id="toast-box" class="bg-zinc-900/95 border border-zinc-700 text-zinc-100 px-4 py-2.5 rounded-2xl shadow-2xl text-xs sm:text-sm font-medium flex items-center gap-2 backdrop-blur-md">
       <span id="toast-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
       <span id="toast-text">บันทึกเรียบร้อย</span>
@@ -183,6 +178,16 @@
 
     <!-- Hardware / Audio Utility Toggles -->
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <!-- Test Sound Button (Helps unlock iOS Audio & verify Silent Switch) -->
+      <button id="btn-test-sound" type="button" title="ทดสอบเสียงแจ้งเตือน (สำหรับ iPhone/iPad)"
+        class="px-2.5 py-1.5 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-cyan-500/50 text-xs text-cyan-400 flex items-center gap-1 transition active:scale-95">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+        </svg>
+        <span class="hidden sm:inline">ทดสอบเสียง</span>
+      </button>
+
       <!-- Wake Lock Toggle -->
       <button id="btn-wakelock" type="button" title="เปิดหน้าจอค้างไว้ (Wake Lock)"
         class="px-2.5 py-1.5 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-zinc-700 text-xs text-zinc-400 flex items-center gap-1.5 transition active:scale-95">
@@ -435,12 +440,15 @@
         </span>
       </div>
 
-      <!-- Main Stopwatch Display -->
-      <div class="w-full max-w-4.5xl py-6 sm:py-9 px-3 rounded-3xl bg-zinc-950/90 border border-zinc-900 flex flex-col items-center justify-center">
-        <div class="flex items-baseline justify-center">
-          <span id="m3-time-main" class="font-digital-7 clock-hero-digital text-white transition-colors duration-300">00:00:00</span>
-          <span id="m3-time-ms" class="font-digital-7 text-8xl sm:text-8xl text-white ml-1.5" style="display: none;">.00</span>
+      <!-- Main Stopwatch Display (Fixed max-w-4xl) -->
+      <div class="w-full max-w-4xl py-6 sm:py-9 px-3 rounded-3xl bg-zinc-950/90 border border-zinc-900 flex flex-col items-center justify-center">
+        <div class="flex items-baseline justify-center flex-wrap">
+          <span id="m3-time-main" class="font-digital-7 clock-hero-digital text-white transition-colors duration-300">00:00:00.00</span>
+          <span id="m3-time-ms" class="font-digital-7 text-3xl sm:text-5xl text-zinc-400 ml-1 hidden">.00</span>
         </div>
+        <p id="m3-audio-hint" class="hidden mt-3 text-[11px] text-zinc-500 text-center">
+          เสียงปี๊บทุก 1 นาที • เสียงลิฟต์ทุก 10 นาที (กินข้าว) / 1 ชม. (หลังกินข้าว) • สำหรับ iPhone โปรดปิดสวิตช์เสียงเงียบด้านข้าง
+        </p>
       </div>
 
       <!-- Stopwatch Controls -->
@@ -789,41 +797,36 @@
   <!-- ==================== FULL-SCREEN ELEVATOR FLOOR DISPLAY OVERLAY ==================== -->
   <div id="m3-elevator-overlay" class="hidden fixed inset-0 z-[100] bg-black flex flex-col items-center justify-center px-4 sm:px-8 md:px-12 py-6 select-none">
     <div class="w-full max-w-6xl flex-1 flex flex-col items-center justify-center gap-8 sm:gap-12">
-      <!-- Main Elevator Display Row: Centered 88 Digits + Arrows Near Right Edge -->
-      <div class="w-full flex items-center justify-between gap-10 sm:gap-10">
-        <!-- Left spacer keeps the 88 pair visually centered on wide screens -->
-        <div class="hidden sm:block w-16 md:w-12 shrink-0" aria-hidden="true"></div>
+      <!-- Main Elevator Display Row: Centered 8888 Digits + Arrows Near Right Edge -->
+      <div class="w-full flex items-center justify-between gap-4 sm:gap-10">
+        <!-- Left spacer keeps digits visually centered on wide screens -->
+        <div class="hidden sm:block w-12 md:w-16 shrink-0" aria-hidden="true"></div>
 
-        <!-- Two Fixed-Width 7-Segment Digit Slots (Tens | Ones) -->
-        <div id="m3-elevator-floor-group" class="flex items-center justify-center gap-0 sm:gap-0 md:gap-0 mx-auto">
-          <!-- Thousands Slot (Left) -->
+        <!-- Four Fixed-Width 7-Segment Digit Slots -->
+        <div id="m3-elevator-floor-group" class="flex items-center justify-center mx-auto">
           <div class="relative elevator-digit-slot flex items-center justify-center font-digital-7">
             <span class="elevator-ghost-digit select-none pointer-events-none" aria-hidden="true">8</span>
             <span id="m3-elevator-thou" class="absolute inset-0 flex items-center justify-center text-white transition-colors duration-300"></span>
           </div>
 
-          <!-- Hundreds Slot (Left) -->
           <div class="relative elevator-digit-slot flex items-center justify-center font-digital-7">
             <span class="elevator-ghost-digit select-none pointer-events-none" aria-hidden="true">8</span>
             <span id="m3-elevator-hund" class="absolute inset-0 flex items-center justify-center text-white transition-colors duration-300"></span>
           </div>
 
-          <!-- Tens Slot (Left) -->
           <div class="relative elevator-digit-slot flex items-center justify-center font-digital-7">
             <span class="elevator-ghost-digit select-none pointer-events-none" aria-hidden="true">8</span>
             <span id="m3-elevator-tens" class="absolute inset-0 flex items-center justify-center text-white transition-colors duration-300"></span>
           </div>
 
-          <!-- Ones Slot (Right - Right-aligned starting point) -->
           <div class="relative elevator-digit-slot flex items-center justify-center font-digital-7">
             <span class="elevator-ghost-digit select-none pointer-events-none" aria-hidden="true">8</span>
             <span id="m3-elevator-ones" class="absolute inset-0 flex items-center justify-center text-white transition-colors duration-300">B</span>
           </div>
         </div>
 
-        <!-- Right Edge Area: Vertical Stack of Ghost Up/Down Triangles + Active Up Triangle -->
-        <div class="flex flex-col items-center justify-center gap-5 sm:gap-5 shrink-2 pr-8 sm:pr-6">
-          <!-- Up Arrow (Ghost + Active Overlay) -->
+        <!-- Right Edge Area: Vertical Stack of Ghost Up/Down Triangles + Active Up Triangle (Fixed shrink-0) -->
+        <div class="flex flex-col items-center justify-center gap-4 sm:gap-5 shrink-0 pr-2 sm:pr-6">
           <div class="relative elevator-arrow-svg flex items-center justify-center">
             <svg class="elevator-arrow-svg text-white/[0.06]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M12 3l10 16H2L12 3z" />
@@ -835,7 +838,6 @@
             </svg>
           </div>
 
-          <!-- Down Arrow (Permanent Dim Ghost) -->
           <div class="relative elevator-arrow-svg flex items-center justify-center">
             <svg class="elevator-arrow-svg text-white/[0.06]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M12 21L2 5h20L12 21z" />
@@ -844,7 +846,7 @@
         </div>
       </div>
 
-      <!-- Bottom Row Directly Beneath the Two 7-Segment Slots: Two Bordered OLED Buttons -->
+      <!-- Bottom Row: Two Bordered OLED Buttons -->
       <div class="w-full max-w-xl flex items-center justify-center gap-4 sm:gap-6">
         <button type="button" id="m3-elev-btn-toggle-run"
           class="flex-1 py-3.5 sm:py-4 px-5 rounded-xl bg-black hover:bg-zinc-900 border border-zinc-600 text-white font-medium text-base sm:text-xl transition active:scale-95">
@@ -915,12 +917,10 @@
         const now = new Date();
         const year = now.getFullYear();
 
-        // Next Jan 1
         const nextNYYear = (now.getMonth() === 0 && now.getDate() === 1 && now.getHours() === 0) ? year : year + 1;
         const nyTarget = new Date(nextNYYear, 0, 1, 0, 0, 0).getTime();
         const nyStart = new Date(nextNYYear - 1, 0, 1, 0, 0, 0).getTime();
 
-        // Next Songkran (April 13)
         let skYear = year;
         const thisYearSK = new Date(year, 3, 13, 0, 0, 0).getTime();
         if (now.getTime() >= thisYearSK) skYear = year + 1;
@@ -944,14 +944,14 @@
         soundEnabled: true,
         zenMode: false,
         mode1: {
-          style: 'colloquial' // 'colloquial' | 'formal'
+          style: 'colloquial'
         },
         mode2: {
-          subMode: 'normal', // 'normal' | 'meal' | 'circadian'
+          subMode: 'normal',
           mealWindows: { ...DEFAULT_MEAL_WINDOWS }
         },
         mode3: {
-          subMode: 'normal', // 'normal' | 'eating' | 'aftermeal'
+          subMode: 'normal',
           elevatorMode: {
             eating: false,
             aftermeal: false
@@ -989,7 +989,6 @@
           if (!raw) return JSON.parse(JSON.stringify(defaultState));
           const parsed = JSON.parse(raw);
 
-          // Gracefully migrate counter state from legacy mode6 to mode7
           const migratedMode7 = {
             ...defaultState.mode7,
             ...(parsed.mode6 || {}),
@@ -1046,85 +1045,168 @@
       }
 
       // =========================================================================
-      // 2. AUDIO CHIME (Web Audio API - Zero External URLs) & TOAST
+      // 2. iOS-SAFE SHARED WEB AUDIO ENGINE (Single AudioContext + Unlock)
       // =========================================================================
       let audioCtx = null;
-      function playBeep(type = 'click') {
-        if (!state.soundEnabled) return;
+      let audioUnlocked = false;
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+      function getSharedAudioContext() {
         try {
           if (!audioCtx) {
             const Ctx = window.AudioContext || window.webkitAudioContext;
-            if (Ctx) audioCtx = new Ctx();
+            if (!Ctx) return null;
+            audioCtx = new Ctx();
           }
-          if (!audioCtx) return;
-          if (audioCtx.state === 'suspended') audioCtx.resume();
+          // iOS 17+ Audio Session API: hint 'playback' so audio works more reliably
+          if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+            try {
+              navigator.audioSession.type = 'playback';
+            } catch (e) {}
+          }
+          return audioCtx;
+        } catch (e) {
+          return null;
+        }
+      }
 
-          const now = audioCtx.currentTime;
+      /**
+       * Unlocks Web Audio API on iPhone/iPad (iOS Safari).
+       * Must be called inside a user gesture (pointerdown / touchstart / click).
+       */
+      function unlockAudio() {
+        try {
+          const ctx = getSharedAudioContext();
+          if (!ctx) return;
+
+          if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
+            ctx.resume().catch(() => {});
+          }
+
+          if (!audioUnlocked) {
+            // Play a 1-sample silent buffer to permanently unlock iOS audio hardware
+            const buffer = ctx.createBuffer(1, 1, 22050);
+            const source = ctx.createBufferSource();
+            source.buffer = buffer;
+            source.connect(ctx.destination);
+            source.start(0);
+            audioUnlocked = true;
+          }
+        } catch (e) {}
+      }
+
+      // Attach one-time passive unlock listeners on first user gesture
+      ['pointerdown', 'touchstart', 'click'].forEach(evtName => {
+        document.addEventListener(evtName, unlockAudio, { once: true, passive: true });
+      });
+
+      function playBeep(type = 'click') {
+        if (!state.soundEnabled) return;
+        try {
+          const ctx = getSharedAudioContext();
+          if (!ctx) return;
+          if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
+            ctx.resume().catch(() => {});
+          }
+
+          const now = ctx.currentTime;
+
           if (type === 'elevator') {
-            // Soft two-tone elevator ding-dong (880Hz -> 659.25Hz)
+            // Two-tone elevator ding-dong (880Hz -> 659.25Hz)
             const notes = [
               { freq: 880, start: 0, dur: 0.55 },
               { freq: 659.25, start: 0.28, dur: 0.75 }
             ];
             notes.forEach(({ freq, start, dur }) => {
-              const osc = audioCtx.createOscillator();
-              const gain = audioCtx.createGain();
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
               osc.type = 'sine';
               osc.frequency.setValueAtTime(freq, now + start);
               gain.gain.setValueAtTime(0.001, now + start);
-              gain.gain.exponentialRampToValueAtTime(0.22, now + start + 0.025);
+              gain.gain.exponentialRampToValueAtTime(0.24, now + start + 0.025);
               gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
               osc.connect(gain);
-              gain.connect(audioCtx.destination);
+              gain.connect(ctx.destination);
               osc.start(now + start);
               osc.stop(now + start + dur + 0.04);
             });
-          }
-          else if (type === 'elevator-change-floor') {
-            // Soft two-tone elevator ding-dong (880Hz -> 659.25Hz)
-            const notes = [
-              { freq: 880, start: 0, dur: 0.55 },
-              { freq: 880, start: 0., dur: 0.75 }
-            ];
-            notes.forEach(({ freq, start, dur }) => {
-              const osc = audioCtx.createOscillator();
-              const gain = audioCtx.createGain();
-              osc.type = 'sine';
-              osc.frequency.setValueAtTime(freq, now + start);
-              gain.gain.setValueAtTime(0.001, now + start);
-              gain.gain.exponentialRampToValueAtTime(0.22, now + start + 0.025);
-              gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
-              osc.connect(gain);
-              gain.connect(audioCtx.destination);
-              osc.start(now + start);
-              osc.stop(now + start + dur + 0.04);
-            });
+          } else if (type === 'elevator-change-floor') {
+            // Crisp single-tone floor chime (880Hz)
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(880, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(0.22, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.48);
           } else if (type === 'alarm') {
             [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
-              const osc = audioCtx.createOscillator();
-              const gain = audioCtx.createGain();
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
               osc.type = 'sine';
               osc.frequency.setValueAtTime(freq, now + idx * 0.14);
               gain.gain.setValueAtTime(0.001, now + idx * 0.14);
-              gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.14 + 0.03);
+              gain.gain.exponentialRampToValueAtTime(0.2, now + idx * 0.14 + 0.03);
               gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.45);
               osc.connect(gain);
-              gain.connect(audioCtx.destination);
+              gain.connect(ctx.destination);
               osc.start(now + idx * 0.14);
               osc.stop(now + idx * 0.14 + 0.48);
             });
           } else {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
             osc.type = 'sine';
             osc.frequency.setValueAtTime(type === 'plus' ? 680 : 520, now);
             gain.gain.setValueAtTime(0.001, now);
-            gain.gain.exponentialRampToValueAtTime(0.06, now + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.08, now + 0.01);
             gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
             osc.connect(gain);
-            gain.connect(audioCtx.destination);
+            gain.connect(ctx.destination);
             osc.start(now);
             osc.stop(now + 0.09);
+          }
+        } catch (e) {}
+      }
+
+      /**
+       * Plays the 1-minute synthesized beep using the shared AudioContext.
+       * Safe for iPhone/iPad (no longer creates a new suspended AudioContext).
+       */
+      function playSynthesizedSound(repeatCount = 1, repeatGap = 0.50) {
+        if (!state.soundEnabled) return;
+        try {
+          const ctx = getSharedAudioContext();
+          if (!ctx) return;
+          if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
+            ctx.resume().catch(() => {});
+          }
+
+          const now = ctx.currentTime;
+          const duration = 0.50;
+          const step = duration + repeatGap;
+
+          for (let i = 0; i < repeatCount; i++) {
+            const t0 = now + i * step;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(880, t0);
+            osc.frequency.exponentialRampToValueAtTime(879, t0 + duration);
+
+            gain.gain.setValueAtTime(0.001, t0);
+            gain.gain.linearRampToValueAtTime(0.30, t0 + 0.005);
+            gain.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t0);
+            osc.stop(t0 + duration + 0.02);
           }
         } catch (e) {}
       }
@@ -1142,7 +1224,7 @@
         toastTimer = setTimeout(() => {
           container.classList.add('opacity-0', '-translate-y-3');
           container.classList.remove('opacity-100', 'translate-y-0');
-        }, 2400);
+        }, 2800);
       }
 
       // =========================================================================
@@ -1198,6 +1280,9 @@
 
       document.addEventListener('visibilitychange', async () => {
         if (document.visibilityState === 'visible') {
+          if (audioCtx && (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted')) {
+            audioCtx.resume().catch(() => {});
+          }
           if (wakeLockDesired && 'wakeLock' in navigator) {
             try {
               wakeLockSentinel = await navigator.wakeLock.request('screen');
@@ -1261,6 +1346,7 @@
         const s = totalSec % 60;
         return `${pad2(h)}:${pad2(m)}:${pad2(s)}`;
       }
+
       function formatHMSMS(ms) {
         const totalSec = Math.max(0, Math.floor(ms / 1000));
         const h = Math.floor(totalSec / 3600);
@@ -1343,7 +1429,7 @@
         for (const w of windows) {
           if (curMins >= w.start && curMins <= w.end) {
             return {
-              color: '#10B981', // Emerald Green
+              color: '#10B981',
               dotClass: 'bg-emerald-500',
               title: `ช่วงเวลากินที่เหมาะสม (${w.name})`,
               desc: 'ระบบย่อยทำงานเต็มที่ เหมาะสำหรับมื้ออาหารหลัก',
@@ -1355,7 +1441,7 @@
         for (const w of windows) {
           if ((curMins >= w.start - 30 && curMins < w.start) || (curMins > w.end && curMins <= w.end + 30)) {
             return {
-              color: '#F59E0B', // Amber Yellow
+              color: '#F59E0B',
               dotClass: 'bg-amber-500',
               title: `ช่วงเตรียมตัว / มื้อเบา (${w.name})`,
               desc: 'ดื่มน้ำเปล่าหรือทานอาหารย่อยง่ายเบาๆ',
@@ -1366,7 +1452,7 @@
 
         const isLateNight = curMins >= 20 * 60 + 30 || curMins < 6 * 60;
         return {
-          color: '#EF4444', // Coral Red
+          color: '#EF4444',
           dotClass: 'bg-red-500',
           title: isLateNight ? 'ช่วงดึก: พักระบบย่อย / งดอาหาร' : 'ช่วงเว้นมื้อ: พักกระเพาะอาหาร',
           desc: isLateNight ? 'ควรหลีกเลี่ยงมื้อหนักเพื่อให้หลับลึกและซ่อมแซมร่างกาย' : 'จิบน้ำเปล่า ปล่อยให้อินซูลินลดระดับลง',
@@ -1475,79 +1561,46 @@
         if (!t) return 0;
         return t.accumulatedMs + (t.running && t.startTs ? Math.max(0, nowMs - t.startTs) : 0);
       }
-       
-      function playSynthesizedSound(repeatCount = 1, repeatGap = 0.50) {
-   const ctx = new (window.AudioContext || window.webkitAudioContext)();
-  const now = ctx.currentTime;
-  const duration = 0.50;
-  const step = duration + repeatGap;
 
-  for (let i = 0; i < repeatCount; i++) {
-    const t0 = now + i * step;
-
-    // เล่นคลื่น Oscillator (sine)
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(880, t0);
-    osc.frequency.exponentialRampToValueAtTime(879, t0 + 0.50);
-
-    gain.gain.setValueAtTime(0.001, t0);
-    gain.gain.linearRampToValueAtTime(0.30, t0 + 0.005);
-    gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.50);
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(t0);
-    osc.stop(t0 + 0.50);
-  }
-}
-
-
-      // Elevator milestone tracker so ding fires exactly once per milestone
+      // Separate milestone trackers so 1-min beep and 10-min / 1-hr ding-dong never conflict
       const elevatorLastMilestone = {
-        eating: 0,
-        aftermeal: 0
+        eatingMin: 0,
+        eating10m: 0,
+        aftermealMin: 0,
+        aftermeal1h: 0
       };
+
+      function syncMilestonesForSub(sub, elapsedMs) {
+        const totalMins = Math.floor(elapsedMs / 60000);
+        if (sub === 'eating') {
+          elevatorLastMilestone.eatingMin = totalMins;
+          elevatorLastMilestone.eating10m = Math.floor(totalMins / 10);
+        } else if (sub === 'aftermeal') {
+          elevatorLastMilestone.aftermealMin = totalMins;
+          elevatorLastMilestone.aftermeal1h = Math.floor(elapsedMs / 3600000);
+        }
+      }
 
       function triggerElevatorAlert() {
         playBeep('elevator');
         const floorGroup = document.getElementById('m3-elevator-floor-group');
         if (floorGroup) {
           floorGroup.classList.remove('animate-elevator-blink');
-          void floorGroup.offsetWidth; // Force reflow to restart animation
+          void floorGroup.offsetWidth;
           floorGroup.classList.add('animate-elevator-blink');
         }
       }
-      function triggerElevatorAlertChangeFloor() {
-        playSynthesizedSound();
-        const floorGroup = document.getElementById('m3-elevator-floor-group');
-        if (floorGroup) {
-          void floorGroup.offsetWidth; // Force reflow to restart animation
-        }
-      }
 
-      function getElevatorFloorDigits(sub, elapsedMs) {
-        const unitVal = sub === 'eating'
-          ? Math.floor(elapsedMs / 60000)
-          : Math.floor(elapsedMs / 60000);
+      function getElevatorFloorDigits(elapsedMs) {
+        const unitVal = Math.floor(elapsedMs / 60000);
         if (unitVal <= 0) return { thou: '', hund: '', tens: '', ones: 'B' };
         if (unitVal === 1) return { thou: '', hund: '', tens: '', ones: 'G' };
         const clamped = Math.min(9999, unitVal);
         if (clamped < 10) return { thou: '', hund: '', tens: '', ones: String(clamped) };
-        else if(clamped < 100) return { thou: '', hund: '',tens: String(Math.floor(clamped / 10) % 10), ones: String(clamped % 10)};
-        else if(clamped < 1000) return { thou: '', hund: String(Math.floor(clamped / 100) % 10),tens: String(Math.floor(clamped / 10) % 10), ones: String(clamped % 10) };
+        if (clamped < 100) return { thou: '', hund: '', tens: String(Math.floor(clamped / 10) % 10), ones: String(clamped % 10) };
+        if (clamped < 1000) return { thou: '', hund: String(Math.floor(clamped / 100) % 10), tens: String(Math.floor(clamped / 10) % 10), ones: String(clamped % 10) };
         const str = String(clamped);
         return { thou: str[0], hund: str[1], tens: str[2], ones: str[3] };
-      }
-
-      function getElevatorFloorLabel(sub, elapsedMs) {
-        const unitVal = sub === 'eating'
-          ? Math.floor(elapsedMs / 60000)
-          : Math.floor(elapsedMs / 60000);
-        if (unitVal <= 0) return 'B';
-        if (unitVal === 1) return 'G';
-        return String(Math.min(9999, unitVal));
       }
 
       function syncElevatorOverlayVisibility() {
@@ -1564,14 +1617,12 @@
         const elapsedMs = getStopwatchElapsedMs(sub, nowMs);
 
         const mainEl = document.getElementById('m3-time-main');
-        const msEl = document.getElementById('m3-time-ms');
         const titleEl = document.getElementById('m3-status-title');
         const descEl = document.getElementById('m3-status-desc');
         const dotEl = document.getElementById('m3-status-dot');
         const pillEl = document.getElementById('m3-stage-pill');
 
         mainEl.textContent = formatHMSMS(elapsedMs);
-        msEl.textContent = '.' + pad2(Math.floor((elapsedMs % 1000) / 10));
 
         const mins = elapsedMs / 60000;
 
@@ -1651,31 +1702,32 @@
           startBtn.className = 'flex-1 min-w-[130px] py-3.5 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-sm sm:text-base transition active:scale-95 shadow-lg shadow-emerald-950/50';
         }
 
-        // Elevator milestone checks (every 10 min for eating, every 1 hr for aftermeal)
+        // Separate Milestone Sound Alerts (1-min beep vs 10-min / 1-hr elevator ding-dong)
         if (sub === 'eating' && t.running) {
-           const milestone10m = Math.floor(Math.floor(elapsedMs / 60000) / 10);
-           const milestonemin = Math.floor(elapsedMs / 60000);
-          if (milestone10m > elevatorLastMilestone.eating && milestone10m > 0) {
-            elevatorLastMilestone.eating = milestone10m;
-            triggerElevatorAlert();
-          }
-          if (milestonemin > elevatorLastMilestone.eating && milestonemin > 0) {
-              elevatorLastMilestone.eating = milestonemin;
-              playSynthesizedSound();
-           }
-        } else if (sub === 'aftermeal' && t.running) {
-          const milestone1h = Math.floor(elapsedMs / 3600000);
-          const milestonemin2 = Math.floor(elapsedMs / 60000);
-          if (milestone1h > elevatorLastMilestone.aftermeal && milestone1h > 0) {
-            elevatorLastMilestone.aftermeal = milestone1h;
-            triggerElevatorAlert();
-          }
-          if (milestonemin2 > elevatorLastMilestone.aftermeal && milestonemin2 > 0) {
-              elevatorLastMilestone.aftermeal = milestonemin2;
-              playSynthesizedSound();
-           }
-        }
+          const totalMins = Math.floor(elapsedMs / 60000);
+          const milestone10m = Math.floor(totalMins / 10);
 
+          if (milestone10m > elevatorLastMilestone.eating10m && milestone10m > 0) {
+            elevatorLastMilestone.eating10m = milestone10m;
+            elevatorLastMilestone.eatingMin = totalMins;
+            triggerElevatorAlert();
+          } else if (totalMins > elevatorLastMilestone.eatingMin && totalMins > 0) {
+            elevatorLastMilestone.eatingMin = totalMins;
+            playSynthesizedSound();
+          }
+        } else if (sub === 'aftermeal' && t.running) {
+          const totalMins = Math.floor(elapsedMs / 60000);
+          const milestone1h = Math.floor(elapsedMs / 3600000);
+
+          if (milestone1h > elevatorLastMilestone.aftermeal1h && milestone1h > 0) {
+            elevatorLastMilestone.aftermeal1h = milestone1h;
+            elevatorLastMilestone.aftermealMin = totalMins;
+            triggerElevatorAlert();
+          } else if (totalMins > elevatorLastMilestone.aftermealMin && totalMins > 0) {
+            elevatorLastMilestone.aftermealMin = totalMins;
+            playSynthesizedSound();
+          }
+        }
 
         // Update Elevator Overlay UI
         if (sub === 'eating' || sub === 'aftermeal') {
@@ -1686,7 +1738,7 @@
           const arrowEl = document.getElementById('m3-elevator-arrow');
           const elevRunBtn = document.getElementById('m3-elev-btn-toggle-run');
 
-          const digits = getElevatorFloorDigits(sub, elapsedMs);
+          const digits = getElevatorFloorDigits(elapsedMs);
           const stageColor = mainEl.style.color || '#FFFFFF';
           thouEl.textContent = digits.thou;
           hundEl.textContent = digits.hund;
@@ -1763,7 +1815,6 @@
         const startBtn = document.getElementById('m4-btn-start');
         const setupBox = document.getElementById('m4-setup-box');
 
-        // Ceiling seconds while running so 00:00:01 shows until true 0
         const displayMs = (m4.running && remMs > 0) ? Math.ceil(remMs / 1000) * 1000 : remMs;
         displayEl.textContent = formatHMS(displayMs);
 
@@ -1859,7 +1910,6 @@
         document.getElementById('m5-mins').textContent = pad2(mins);
         document.getElementById('m5-secs').textContent = pad2(secs);
 
-        // Accurate progress based on Start Date -> Target Date
         const spanMs = Math.max(1000, ev.targetTs - ev.startTs);
         const elapsedMs = Math.min(spanMs, Math.max(0, nowMs - ev.startTs));
         const pct = (elapsedMs / spanMs) * 100;
@@ -1881,7 +1931,6 @@
         const be = now.getFullYear() + 543;
 
         document.getElementById('m6-weekday').textContent = THAI_DAYS[now.getDay()];
-        // Strict format: D/M/BBBB e.g., 3/12/2569 in Digital-7 Mono
         document.getElementById('m6-date-be').textContent = `${d}/${m}/${be}`;
         document.getElementById('m6-clock-display').textContent = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
       }
@@ -1943,7 +1992,6 @@
       function formatCalcNumber(num) {
         if (typeof num === 'string') return num;
         if (!isFinite(num) || isNaN(num)) return 'Error';
-        // Avoid floating point artifacts like 0.1 + 0.2 = 0.30000000000000004
         const cleaned = parseFloat(num.toPrecision(12));
         return String(cleaned);
       }
@@ -2100,7 +2148,6 @@
         calcState.waitingForOperand = false;
         calcState.justEvaluated = true;
 
-        // Save to history (max 10 items)
         state.mode8.history.unshift({ expr: exprStr, result: formatted });
         if (state.mode8.history.length > 10) state.mode8.history.pop();
         saveState();
@@ -2216,6 +2263,7 @@
         document.getElementById('m3-eating-legend').classList.toggle('hidden', sub !== 'eating');
         document.getElementById('m3-aftermeal-legend').classList.toggle('hidden', sub !== 'aftermeal');
         document.getElementById('m3-btn-elevator').classList.toggle('hidden', sub === 'normal');
+        document.getElementById('m3-audio-hint').classList.toggle('hidden', sub === 'normal');
         syncElevatorOverlayVisibility();
         renderMode3Laps();
         updateMode3(Date.now());
@@ -2225,15 +2273,33 @@
       // 14. EVENT LISTENERS WIRING
       // =========================================================================
       function bindEvents() {
+        // Test Sound Button (Header)
+        document.getElementById('btn-test-sound').addEventListener('click', () => {
+          unlockAudio();
+          if (!state.soundEnabled) {
+            state.soundEnabled = true;
+            saveState();
+            updateSoundBtnUI();
+          }
+          playBeep('elevator');
+          if (isIOS) {
+            showToast('กำลังทดสอบเสียง (iPhone: ตรวจดูสวิตช์เสียงเงียบด้านข้างเครื่องด้วย)', 'bg-cyan-400');
+          } else {
+            showToast('ทดสอบเสียงแจ้งเตือนแล้ว', 'bg-cyan-400');
+          }
+        });
+
         // Bottom Mode Navigation
         document.querySelectorAll('.nav-mode-btn').forEach(btn => {
           btn.addEventListener('click', () => {
+            unlockAudio();
             playBeep('click');
             switchMainMode(Number(btn.dataset.mode));
           });
         });
 
         function toggleMode3Run() {
+          unlockAudio();
           const sub = state.mode3.subMode;
           const t = state.mode3.timers[sub];
           const now = Date.now();
@@ -2241,6 +2307,7 @@
             t.accumulatedMs += Math.max(0, now - t.startTs);
             t.startTs = null;
             t.running = false;
+            syncMilestonesForSub(sub, t.accumulatedMs);
             saveState();
             updateMode3(now);
             if (sub === 'eating' || sub === 'aftermeal') {
@@ -2251,12 +2318,8 @@
           } else {
             t.startTs = now;
             t.running = true;
-            // Sync milestone tracker so resuming doesn't re-fire past milestones
-            if (sub === 'eating') {
-              elevatorLastMilestone.eating = Math.floor(Math.floor(getStopwatchElapsedMs(sub, now) / 60000) / 10);
-            } else if (sub === 'aftermeal') {
-              elevatorLastMilestone.aftermeal = Math.floor(getStopwatchElapsedMs(sub, now) / 3600000);
-            }
+            const currentElapsed = getStopwatchElapsedMs(sub, now);
+            syncMilestonesForSub(sub, currentElapsed);
             playBeep('click');
             saveState();
             updateMode3(now);
@@ -2267,6 +2330,7 @@
         document.getElementById('m3-elev-btn-toggle-run').addEventListener('click', toggleMode3Run);
 
         document.getElementById('m3-btn-elevator').addEventListener('click', () => {
+          unlockAudio();
           const sub = state.mode3.subMode;
           if (sub !== 'eating' && sub !== 'aftermeal') return;
           state.mode3.elevatorMode[sub] = true;
@@ -2307,11 +2371,16 @@
         }
         updateSoundBtnUI();
         soundBtn.addEventListener('click', () => {
+          unlockAudio();
           state.soundEnabled = !state.soundEnabled;
           saveState();
           updateSoundBtnUI();
           if (state.soundEnabled) playBeep('plus');
-          showToast(state.soundEnabled ? 'เปิดเสียงแจ้งเตือนแล้ว' : 'ปิดเสียงแจ้งเตือนแล้ว');
+          showToast(
+            state.soundEnabled
+              ? (isIOS ? 'เปิดเสียงแล้ว (โปรดปิดสวิตช์เงียบบน iPhone/iPad)' : 'เปิดเสียงแจ้งเตือนแล้ว')
+              : 'ปิดเสียงแจ้งเตือนแล้ว'
+          );
         });
 
         // Mode 1 Style Toggle
@@ -2392,6 +2461,7 @@
         });
 
         document.getElementById('m3-btn-lap').addEventListener('click', () => {
+          unlockAudio();
           const sub = state.mode3.subMode;
           const t = state.mode3.timers[sub];
           const now = Date.now();
@@ -2405,10 +2475,17 @@
         });
 
         document.getElementById('m3-btn-reset').addEventListener('click', () => {
+          unlockAudio();
           const sub = state.mode3.subMode;
           state.mode3.timers[sub] = { running: false, startTs: null, accumulatedMs: 0, laps: [] };
-          if (sub === 'eating') elevatorLastMilestone.eating = 0;
-          if (sub === 'aftermeal') elevatorLastMilestone.aftermeal = 0;
+          if (sub === 'eating') {
+            elevatorLastMilestone.eatingMin = 0;
+            elevatorLastMilestone.eating10m = 0;
+          }
+          if (sub === 'aftermeal') {
+            elevatorLastMilestone.aftermealMin = 0;
+            elevatorLastMilestone.aftermeal1h = 0;
+          }
           playBeep('click');
           saveState();
           renderMode3Laps();
@@ -2446,6 +2523,7 @@
 
         document.querySelectorAll('.m4-preset').forEach(btn => {
           btn.addEventListener('click', () => {
+            unlockAudio();
             const sec = Number(btn.dataset.m4Preset);
             state.mode4.running = false;
             state.mode4.endTs = null;
@@ -2460,6 +2538,7 @@
         });
 
         document.getElementById('m4-btn-start').addEventListener('click', () => {
+          unlockAudio();
           const m4 = state.mode4;
           const now = Date.now();
           if (m4.running) {
@@ -2484,6 +2563,7 @@
         });
 
         document.getElementById('m4-btn-reset').addEventListener('click', () => {
+          unlockAudio();
           state.mode4.running = false;
           state.mode4.endTs = null;
           state.mode4.remainingMs = state.mode4.totalMs;
@@ -2549,6 +2629,7 @@
 
         // Mode 7 Dedicated Counter Controls
         document.getElementById('m7-btn-plus').addEventListener('click', () => {
+          unlockAudio();
           state.mode7.count += state.mode7.step;
           playBeep('plus');
           saveState();
@@ -2556,6 +2637,7 @@
         });
 
         document.getElementById('m7-btn-minus').addEventListener('click', () => {
+          unlockAudio();
           state.mode7.count = Math.max(0, state.mode7.count - state.mode7.step);
           playBeep('click');
           saveState();
@@ -2563,6 +2645,7 @@
         });
 
         document.getElementById('m7-btn-reset').addEventListener('click', () => {
+          unlockAudio();
           state.mode7.count = 0;
           playBeep('click');
           saveState();
@@ -2585,15 +2668,22 @@
 
         // Mode 8 Calculator Controls
         document.querySelectorAll('[data-calc-num]').forEach(btn => {
-          btn.addEventListener('click', () => calcInputDigit(btn.dataset.calcNum));
+          btn.addEventListener('click', () => {
+            unlockAudio();
+            calcInputDigit(btn.dataset.calcNum);
+          });
         });
 
         document.querySelectorAll('[data-calc-op]').forEach(btn => {
-          btn.addEventListener('click', () => calcHandleOperator(btn.dataset.calcOp));
+          btn.addEventListener('click', () => {
+            unlockAudio();
+            calcHandleOperator(btn.dataset.calcOp);
+          });
         });
 
         document.querySelectorAll('[data-calc-action]').forEach(btn => {
           btn.addEventListener('click', () => {
+            unlockAudio();
             const action = btn.dataset.calcAction;
             if (action === 'clear') calcClear();
             else if (action === 'backspace') calcBackspace();
@@ -2637,13 +2727,13 @@
       }
 
       // =========================================================================
-      // 15. HIGH-PRECISION ANIMATION / TICK LOOP
+      // 15. HIGH-PRECISION TICK LOOP (Efficient 33ms / ~30fps update)
       // =========================================================================
       function tickAll() {
         const now = new Date();
         const nowMs = now.getTime();
 
-        // Always keep background countdown alarm active even if viewing another mode
+        // Always keep background countdown alarm & Mode 3 sound alerts active
         if (state.mode4.running && state.mode4.endTs && nowMs >= state.mode4.endTs) {
           updateMode4(nowMs);
         }
@@ -2658,8 +2748,10 @@
         }
       }
 
-      // Initialize UI on Load
+      // Initialize UI & sync milestones on Load
       bindEvents();
+      syncMilestonesForSub('eating', getStopwatchElapsedMs('eating', Date.now()));
+      syncMilestonesForSub('aftermeal', getStopwatchElapsedMs('aftermeal', Date.now()));
       switchMode2Sub(state.mode2.subMode);
       switchMode3Sub(state.mode3.subMode);
       renderMode5Tabs();
@@ -2669,8 +2761,8 @@
       renderCalcHistory();
       switchMainMode(state.activeMode);
 
-      // Run smooth 10ms loop for centiseconds & crisp second transitions
-      setInterval(tickAll, 10);
+      // Run smooth 33ms loop (~30fps) for crisp centiseconds without excessive DOM thrashing
+      setInterval(tickAll, 33);
     })();
   </script>
 </body>
