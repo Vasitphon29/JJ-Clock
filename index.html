@@ -88,9 +88,9 @@
 
     /* Elevator Floor Display (Full-screen OLED) */
     .elevator-digit-slot {
-      font-size: clamp(8.5rem, 32vw, 23rem);
+      font-size: clamp(8.5rem, 28vw, 28rem);
       line-height: 1;
-      width: 0.62em;
+      width: 0.54em;
       height: 1em;
     }
 
@@ -795,7 +795,19 @@
         <div class="hidden sm:block w-16 md:w-24 shrink-0" aria-hidden="true"></div>
 
         <!-- Two Fixed-Width 7-Segment Digit Slots (Tens | Ones) -->
-        <div id="m3-elevator-floor-group" class="flex items-center justify-center gap-3 sm:gap-6 md:gap-8 mx-auto">
+        <div id="m3-elevator-floor-group" class="flex items-center justify-center gap-0 sm:gap-0 md:gap-0 mx-auto">
+          <!-- Thousands Slot (Left) -->
+          <div class="relative elevator-digit-slot flex items-center justify-center font-digital-7">
+            <span class="elevator-ghost-digit select-none pointer-events-none" aria-hidden="true">8</span>
+            <span id="m3-elevator-thou" class="absolute inset-0 flex items-center justify-center text-white transition-colors duration-300"></span>
+          </div>
+
+          <!-- Hundreds Slot (Left) -->
+          <div class="relative elevator-digit-slot flex items-center justify-center font-digital-7">
+            <span class="elevator-ghost-digit select-none pointer-events-none" aria-hidden="true">8</span>
+            <span id="m3-elevator-hund" class="absolute inset-0 flex items-center justify-center text-white transition-colors duration-300"></span>
+          </div>
+
           <!-- Tens Slot (Left) -->
           <div class="relative elevator-digit-slot flex items-center justify-center font-digital-7">
             <span class="elevator-ghost-digit select-none pointer-events-none" aria-hidden="true">8</span>
@@ -1463,22 +1475,24 @@
       function getElevatorFloorDigits(sub, elapsedMs) {
         const unitVal = sub === 'eating'
           ? Math.floor(elapsedMs / 60000)
-          : Math.floor(elapsedMs / 3600000);
-        if (unitVal <= 0) return { tens: '', ones: 'B' };
-        if (unitVal === 1) return { tens: '', ones: 'G' };
-        const clamped = Math.min(99, unitVal);
-        if (clamped < 10) return { tens: '', ones: String(clamped) };
+          : Math.floor(elapsedMs / 60000);
+        if (unitVal <= 0) return { thou: '', hund: '', tens: '', ones: 'B' };
+        if (unitVal === 1) return { thou: '', hund: '', tens: '', ones: 'G' };
+        const clamped = Math.min(9999, unitVal);
+        if (clamped < 10) return { thou: '', hund: '', tens: '', ones: String(clamped) };
+        else if(clamped < 100) return { thou: '', hund: '',tens: String(Math.floor(clamped / 10) % 10), ones: String(clamped % 10)};
+        else if(clamped < 1000) return { thou: '', hund: String(Math.floor(clamped / 100) % 10),tens: String(Math.floor(clamped / 10) % 10), ones: String(clamped % 10) };
         const str = String(clamped);
-        return { tens: str[0], ones: str[1] };
+        return { thou: str[0], hund: str[1], tens: str[2], ones: str[3] };
       }
 
       function getElevatorFloorLabel(sub, elapsedMs) {
         const unitVal = sub === 'eating'
           ? Math.floor(elapsedMs / 60000)
-          : Math.floor(elapsedMs / 3600000);
+          : Math.floor(elapsedMs / 60000);
         if (unitVal <= 0) return 'B';
         if (unitVal === 1) return 'G';
-        return String(Math.min(99, unitVal));
+        return String(Math.min(9999, unitVal));
       }
 
       function syncElevatorOverlayVisibility() {
@@ -1599,6 +1613,8 @@
 
         // Update Elevator Overlay UI
         if (sub === 'eating' || sub === 'aftermeal') {
+          const thouEl = document.getElementById('m3-elevator-thou');
+          const hundEl = document.getElementById('m3-elevator-hund');
           const tensEl = document.getElementById('m3-elevator-tens');
           const onesEl = document.getElementById('m3-elevator-ones');
           const arrowEl = document.getElementById('m3-elevator-arrow');
@@ -1606,8 +1622,12 @@
 
           const digits = getElevatorFloorDigits(sub, elapsedMs);
           const stageColor = mainEl.style.color || '#FFFFFF';
+          thouEl.textContent = digits.thou;
+          hundEl.textContent = digits.hund;
           tensEl.textContent = digits.tens;
           onesEl.textContent = digits.ones;
+          thouEl.style.color = stageColor;
+          hundEl.style.color = stageColor;
           tensEl.style.color = stageColor;
           onesEl.style.color = stageColor;
 
