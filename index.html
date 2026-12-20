@@ -90,7 +90,7 @@
     .elevator-digit-slot {
       font-size: clamp(8.5rem, 27vw, 27rem);
       line-height: 1;
-      width: 0.53em;
+      width: 0.57em;
       height: 0.5em;
     }
 
@@ -792,10 +792,10 @@
       <!-- Main Elevator Display Row: Centered 88 Digits + Arrows Near Right Edge -->
       <div class="w-full flex items-center justify-between gap-10 sm:gap-10">
         <!-- Left spacer keeps the 88 pair visually centered on wide screens -->
-        <div class="hidden sm:block w-16 md:w-24 shrink-0" aria-hidden="true"></div>
+        <div class="hidden sm:block w-16 md:w-12 shrink-0" aria-hidden="true"></div>
 
         <!-- Two Fixed-Width 7-Segment Digit Slots (Tens | Ones) -->
-        <div id="m3-elevator-floor-group" class="flex items-center justify-center gap-0 sm:gap-0 md:gap-0 mx-auto">
+        <div id="m3-elevator-floor-group" class="flex items-center justify-center gap-4 sm:gap-0 md:gap-0 mx-auto">
           <!-- Thousands Slot (Left) -->
           <div class="relative elevator-digit-slot flex items-center justify-center font-digital-7">
             <span class="elevator-ghost-digit select-none pointer-events-none" aria-hidden="true">8</span>
@@ -822,7 +822,7 @@
         </div>
 
         <!-- Right Edge Area: Vertical Stack of Ghost Up/Down Triangles + Active Up Triangle -->
-        <div class="flex flex-col items-center justify-center gap-5 sm:gap-8 shrink-0 pr-8 sm:pr-2">
+        <div class="flex flex-col items-center justify-center gap-5 sm:gap-5 shrink-2 pr-8 sm:pr-6">
           <!-- Up Arrow (Ghost + Active Overlay) -->
           <div class="relative elevator-arrow-svg flex items-center justify-center">
             <svg class="elevator-arrow-svg text-white/[0.06]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
