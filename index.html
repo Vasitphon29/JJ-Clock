@@ -62,15 +62,15 @@
 
     /* Fluid Responsive Typography via clamp() */
     .clock-hero-digital {
-      font-size: clamp(3.3rem, 14.0vw, 9.9rem);
+      font-size: clamp(3.3rem, 15.5vw, 9.5rem);
     }
 
     .clock-medium-digital {
-      font-size: clamp(2.1rem, 10vw, 6.0rem);
+      font-size: clamp(2.4rem, 11vw, 6.5rem);
     }
 
     .clock-countdown-unit {
-      font-size: clamp(2rem, 7.25vw, 4.25rem);
+      font-size: clamp(2rem, 8.5vw, 4.75rem);
     }
 
     .thai-word-hero {
@@ -79,11 +79,38 @@
     }
 
     .progress-hero-number {
-      font-size: clamp(3.25rem, 13vw, 8.0rem);
+      font-size: clamp(2.25rem, 8vw, 4.5rem);
     }
 
     .calc-display-number {
       font-size: clamp(2.1rem, 9vw, 4rem);
+    }
+
+    /* Elevator Floor Display (Full-screen OLED) */
+    .elevator-digit-slot {
+      font-size: clamp(8.5rem, 32vw, 23rem);
+      line-height: 1;
+      width: 0.62em;
+      height: 1em;
+    }
+
+    .elevator-ghost-digit {
+      color: rgba(255, 255, 255, 0.06);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .elevator-arrow-svg {
+      width: clamp(3rem, 9.5vw, 6.5rem);
+      height: clamp(3rem, 9.5vw, 6.5rem);
+    }
+
+    @keyframes elevator-blink-3 {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.08; }
+    }
+
+    .animate-elevator-blink {
+      animation: elevator-blink-3 0.45s ease-in-out 3;
     }
 
     /* Custom subtle scrollbars */
@@ -409,13 +436,10 @@
       </div>
 
       <!-- Main Stopwatch Display -->
-      <div class="w-full max-w-5xl py-6 sm:py-9 px-3 rounded-3xl bg-zinc-950/90 border border-zinc-900 flex flex-col items-center justify-center">
+      <div class="w-full max-w-4.5xl py-6 sm:py-9 px-3 rounded-3xl bg-zinc-950/90 border border-zinc-900 flex flex-col items-center justify-center">
         <div class="flex items-baseline justify-center">
           <span id="m3-time-main" class="font-digital-7 clock-hero-digital text-white transition-colors duration-300">00:00:00</span>
           <span id="m3-time-ms" class="font-digital-7 text-8xl sm:text-8xl text-white ml-1.5" style="display: none;">.00</span>
-        </div>
-      </div>
-          <div id="m3-stage-scale" class="flex justify-between text-[12px] text-zinc-500" style="font-family: 'Exo 2', 'Prompt'; font-size: 1.10rem; letter-spacing: 0.055em; color: #F4F4F6; text-shadow: 0 0 2px #000000;">
         </div>
       </div>
 
@@ -424,6 +448,10 @@
         <button type="button" id="m3-btn-start"
           class="flex-1 min-w-[130px] py-3.5 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-sm sm:text-base transition active:scale-95 shadow-lg shadow-emerald-950/50">
           เริ่มจับเวลา
+        </button>
+        <button type="button" id="m3-btn-elevator"
+          class="hidden py-3.5 px-5 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-medium text-sm sm:text-base transition active:scale-95">
+          โหมดเลขชั้นลิฟต์
         </button>
         <button type="button" id="m3-btn-lap"
           class="py-3.5 px-5 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 font-medium text-sm sm:text-base transition active:scale-95">
@@ -506,11 +534,10 @@
               <div class="text-xs sm:text-sm text-zinc-400">ความคืบหน้าการนับถอยหลัง</div>
               <div id="m4-elapsed-label" class="text-xs text-zinc-500 mt-0.5">ผ่านไปแล้ว 00:00:00 / 00:15:00</div>
             </div>
-            
-          </div>
-          <div id="m4-progress-percent" class="font-digital-7 progress-hero-number text-emerald-400 leading-none" style="text-align: right;">
+            <div id="m4-progress-percent" class="font-digital-7 progress-hero-number text-emerald-400 leading-none">
               0.0%
             </div>
+          </div>
         </div>
       </div>
 
@@ -609,15 +636,15 @@
       <div class="w-full max-w-3xl p-4 sm:p-6 rounded-3xl bg-zinc-950 border border-zinc-900 space-y-3">
         <div class="flex items-end justify-between gap-2">
           <div>
-            <div class="text-[12px] sm:text-[18px] text-zinc-300 font-medium">ความคืบหน้าตั้งแต่เริ่มจนถึงเป้าหมาย</div>
-            <div id="m5-start-info" class="text-[22px] sm:text-xs text-zinc-500 mt-0.5">เริ่มนับ: 1 ม.ค. 2569</div>
+            <div class="text-xs sm:text-sm text-zinc-300 font-medium">ความคืบหน้าตั้งแต่เริ่มจนถึงเป้าหมาย</div>
+            <div id="m5-start-info" class="text-[11px] sm:text-xs text-zinc-500 mt-0.5">เริ่มนับ: 1 ม.ค. 2569</div>
           </div>
-          
-        </div>
-<div id="m5-progress-percent" class="font-digital-7 progress-hero-number text-amber-400 leading-none" style="text-align: right;">
+          <div id="m5-progress-percent" class="font-digital-7 progress-hero-number text-amber-400 leading-none">
             0.00%
           </div>
-        <div class="flex justify-between text-[16px] text-zinc-500">
+        </div>
+
+        <div class="flex justify-between text-[11px] text-zinc-500">
           <span id="m5-days-passed">ผ่านมาแล้ว 0 วัน</span>
           <span id="m5-days-total">รวมทั้งหมด 365 วัน</span>
         </div>
@@ -717,25 +744,25 @@
           <button type="button" data-calc-action="clear" class="m8-key h-14 sm:h-16 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-red-400 font-medium text-lg sm:text-xl transition active:scale-95">C</button>
           <button type="button" data-calc-action="backspace" class="m8-key h-14 sm:h-16 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 font-medium text-lg sm:text-xl transition active:scale-95">⌫</button>
           <button type="button" data-calc-action="percent" class="m8-key h-14 sm:h-16 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-amber-400 font-medium text-lg sm:text-xl transition active:scale-95">%</button>
-          <button type="button" data-calc-op="/" class="m8-key h-14 sm:h-16 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-cyan-400 font-medium text-4xl transition active:scale-95">÷</button>
+          <button type="button" data-calc-op="/" class="m8-key h-14 sm:h-16 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-cyan-400 font-medium text-2xl transition active:scale-95">÷</button>
 
           <!-- Row 2 -->
-          <button type="button" data-calc-num="7" class="m8-key h-14 sm:h-16 rounded-2xl bg-black hover:bg-zinc-900 border border-zinc-800/90 text-white font-digital-7 text-2xl sm:text-4xl transition active:scale-95">7</button>
-          <button type="button" data-calc-num="8" class="m8-key h-14 sm:h-16 rounded-2xl bg-black hover:bg-zinc-900 border border-zinc-800/90 text-white font-digital-7 text-2xl sm:text-4xl transition active:scale-95">8</button>
-          <button type="button" data-calc-num="9" class="m8-key h-14 sm:h-16 rounded-2xl bg-black hover:bg-zinc-900 border border-zinc-800/90 text-white font-digital-7 text-2xl sm:text-4xl transition active:scale-95">9</button>
-          <button type="button" data-calc-op="*" class="m8-key h-14 sm:h-16 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-cyan-400 font-medium text-4xl transition active:scale-95">×</button>
+          <button type="button" data-calc-num="7" class="m8-key h-14 sm:h-16 rounded-2xl bg-black hover:bg-zinc-900 border border-zinc-800/90 text-white font-digital-7 text-2xl sm:text-3xl transition active:scale-95">7</button>
+          <button type="button" data-calc-num="8" class="m8-key h-14 sm:h-16 rounded-2xl bg-black hover:bg-zinc-900 border border-zinc-800/90 text-white font-digital-7 text-2xl sm:text-3xl transition active:scale-95">8</button>
+          <button type="button" data-calc-num="9" class="m8-key h-14 sm:h-16 rounded-2xl bg-black hover:bg-zinc-900 border border-zinc-800/90 text-white font-digital-7 text-2xl sm:text-3xl transition active:scale-95">9</button>
+          <button type="button" data-calc-op="*" class="m8-key h-14 sm:h-16 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-cyan-400 font-medium text-2xl transition active:scale-95">×</button>
 
           <!-- Row 3 -->
-          <button type="button" data-calc-num="4" class="m8-key h-14 sm:h-16 rounded-2xl bg-black hover:bg-zinc-900 border border-zinc-800/90 text-white font-digital-7 text-2xl sm:text-4xl transition active:scale-95">4</button>
-          <button type="button" data-calc-num="5" class="m8-key h-14 sm:h-16 rounded-2xl bg-black hover:bg-zinc-900 border border-zinc-800/90 text-white font-digital-7 text-2xl sm:text-4xl transition active:scale-95">5</button>
-          <button type="button" data-calc-num="6" class="m8-key h-14 sm:h-16 rounded-2xl bg-black hover:bg-zinc-900 border border-zinc-800/90 text-white font-digital-7 text-2xl sm:text-4xl transition active:scale-95">6</button>
-          <button type="button" data-calc-op="-" class="m8-key h-14 sm:h-16 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-cyan-400 font-medium text-4xl transition active:scale-95">−</button>
+          <button type="button" data-calc-num="4" class="m8-key h-14 sm:h-16 rounded-2xl bg-black hover:bg-zinc-900 border border-zinc-800/90 text-white font-digital-7 text-2xl sm:text-3xl transition active:scale-95">4</button>
+          <button type="button" data-calc-num="5" class="m8-key h-14 sm:h-16 rounded-2xl bg-black hover:bg-zinc-900 border border-zinc-800/90 text-white font-digital-7 text-2xl sm:text-3xl transition active:scale-95">5</button>
+          <button type="button" data-calc-num="6" class="m8-key h-14 sm:h-16 rounded-2xl bg-black hover:bg-zinc-900 border border-zinc-800/90 text-white font-digital-7 text-2xl sm:text-3xl transition active:scale-95">6</button>
+          <button type="button" data-calc-op="-" class="m8-key h-14 sm:h-16 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-cyan-400 font-medium text-2xl transition active:scale-95">−</button>
 
           <!-- Row 4 -->
-          <button type="button" data-calc-num="1" class="m8-key h-14 sm:h-16 rounded-2xl bg-black hover:bg-zinc-900 border border-zinc-800/90 text-white font-digital-7 text-2xl sm:text-4xl transition active:scale-95">1</button>
-          <button type="button" data-calc-num="2" class="m8-key h-14 sm:h-16 rounded-2xl bg-black hover:bg-zinc-900 border border-zinc-800/90 text-white font-digital-7 text-2xl sm:text-4xl transition active:scale-95">2</button>
-          <button type="button" data-calc-num="3" class="m8-key h-14 sm:h-16 rounded-2xl bg-black hover:bg-zinc-900 border border-zinc-800/90 text-white font-digital-7 text-2xl sm:text-4xl transition active:scale-95">3</button>
-          <button type="button" data-calc-op="+" class="m8-key h-14 sm:h-16 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-cyan-400 font-medium text-4xl transition active:scale-95">+</button>
+          <button type="button" data-calc-num="1" class="m8-key h-14 sm:h-16 rounded-2xl bg-black hover:bg-zinc-900 border border-zinc-800/90 text-white font-digital-7 text-2xl sm:text-3xl transition active:scale-95">1</button>
+          <button type="button" data-calc-num="2" class="m8-key h-14 sm:h-16 rounded-2xl bg-black hover:bg-zinc-900 border border-zinc-800/90 text-white font-digital-7 text-2xl sm:text-3xl transition active:scale-95">2</button>
+          <button type="button" data-calc-num="3" class="m8-key h-14 sm:h-16 rounded-2xl bg-black hover:bg-zinc-900 border border-zinc-800/90 text-white font-digital-7 text-2xl sm:text-3xl transition active:scale-95">3</button>
+          <button type="button" data-calc-op="+" class="m8-key h-14 sm:h-16 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-cyan-400 font-medium text-2xl transition active:scale-95">+</button>
 
           <!-- Row 5 -->
           <button type="button" data-calc-action="negate" class="m8-key h-14 sm:h-16 rounded-2xl bg-black hover:bg-zinc-900 border border-zinc-800/90 text-zinc-300 font-medium text-xl transition active:scale-95">±</button>
@@ -758,6 +785,66 @@
     </section>
 
   </main>
+
+  <!-- ==================== FULL-SCREEN ELEVATOR FLOOR DISPLAY OVERLAY ==================== -->
+  <div id="m3-elevator-overlay" class="hidden fixed inset-0 z-[100] bg-black flex flex-col items-center justify-center px-4 sm:px-8 md:px-12 py-6 select-none">
+    <div class="w-full max-w-6xl flex-1 flex flex-col items-center justify-center gap-8 sm:gap-12">
+      <!-- Main Elevator Display Row: Centered 88 Digits + Arrows Near Right Edge -->
+      <div class="w-full flex items-center justify-between gap-4 sm:gap-8">
+        <!-- Left spacer keeps the 88 pair visually centered on wide screens -->
+        <div class="hidden sm:block w-16 md:w-24 shrink-0" aria-hidden="true"></div>
+
+        <!-- Two Fixed-Width 7-Segment Digit Slots (Tens | Ones) -->
+        <div id="m3-elevator-floor-group" class="flex items-center justify-center gap-3 sm:gap-6 md:gap-8 mx-auto">
+          <!-- Tens Slot (Left) -->
+          <div class="relative elevator-digit-slot flex items-center justify-center font-digital-7">
+            <span class="elevator-ghost-digit select-none pointer-events-none" aria-hidden="true">8</span>
+            <span id="m3-elevator-tens" class="absolute inset-0 flex items-center justify-center text-white transition-colors duration-300"></span>
+          </div>
+
+          <!-- Ones Slot (Right - Right-aligned starting point) -->
+          <div class="relative elevator-digit-slot flex items-center justify-center font-digital-7">
+            <span class="elevator-ghost-digit select-none pointer-events-none" aria-hidden="true">8</span>
+            <span id="m3-elevator-ones" class="absolute inset-0 flex items-center justify-center text-white transition-colors duration-300">B</span>
+          </div>
+        </div>
+
+        <!-- Right Edge Area: Vertical Stack of Ghost Up/Down Triangles + Active Up Triangle -->
+        <div class="flex flex-col items-center justify-center gap-5 sm:gap-8 shrink-0 pr-1 sm:pr-2">
+          <!-- Up Arrow (Ghost + Active Overlay) -->
+          <div class="relative elevator-arrow-svg flex items-center justify-center">
+            <svg class="elevator-arrow-svg text-white/[0.06]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 3l10 16H2L12 3z" />
+            </svg>
+            <svg id="m3-elevator-arrow"
+              class="absolute inset-0 elevator-arrow-svg text-emerald-400 transition-opacity duration-200 opacity-0 drop-shadow-[0_0_16px_rgba(52,211,153,0.7)]"
+              viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 3l10 16H2L12 3z" />
+            </svg>
+          </div>
+
+          <!-- Down Arrow (Permanent Dim Ghost) -->
+          <div class="relative elevator-arrow-svg flex items-center justify-center">
+            <svg class="elevator-arrow-svg text-white/[0.06]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 21L2 5h20L12 21z" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Row Directly Beneath the Two 7-Segment Slots: Two Bordered OLED Buttons -->
+      <div class="w-full max-w-xl flex items-center justify-center gap-4 sm:gap-6">
+        <button type="button" id="m3-elev-btn-toggle-run"
+          class="flex-1 py-3.5 sm:py-4 px-5 rounded-xl bg-black hover:bg-zinc-900 border border-zinc-600 text-white font-medium text-base sm:text-xl transition active:scale-95">
+          หยุดจับเวลา
+        </button>
+        <button type="button" id="m3-elev-btn-close"
+          class="flex-1 py-3.5 sm:py-4 px-5 rounded-xl bg-black hover:bg-zinc-900 border border-zinc-600 text-zinc-200 font-medium text-base sm:text-xl transition active:scale-95">
+          ปิดหน้าจอ เลขชั้น
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Bottom 8-Mode Navigation Bar -->
   <nav id="app-nav" aria-label="เลือกโหมดนาฬิกา" class="w-full bg-zinc-950/95 border-t border-zinc-900 backdrop-blur-md sticky bottom-0 z-40">
@@ -853,6 +940,10 @@
         },
         mode3: {
           subMode: 'normal', // 'normal' | 'eating' | 'aftermeal'
+          elevatorMode: {
+            eating: false,
+            aftermeal: false
+          },
           timers: {
             normal: { running: false, startTs: null, accumulatedMs: 0, laps: [] },
             eating: { running: false, startTs: null, accumulatedMs: 0, laps: [] },
@@ -905,6 +996,10 @@
             mode3: {
               ...defaultState.mode3,
               ...(parsed.mode3 || {}),
+              elevatorMode: {
+                ...defaultState.mode3.elevatorMode,
+                ...(parsed.mode3?.elevatorMode || {})
+              },
               timers: {
                 normal: { ...defaultState.mode3.timers.normal, ...(parsed.mode3?.timers?.normal || {}) },
                 eating: { ...defaultState.mode3.timers.eating, ...(parsed.mode3?.timers?.eating || {}) },
@@ -953,7 +1048,26 @@
           if (audioCtx.state === 'suspended') audioCtx.resume();
 
           const now = audioCtx.currentTime;
-          if (type === 'alarm') {
+          if (type === 'elevator') {
+            // Soft two-tone elevator ding-dong (880Hz -> 659.25Hz)
+            const notes = [
+              { freq: 880, start: 0, dur: 0.55 },
+              { freq: 659.25, start: 0.28, dur: 0.75 }
+            ];
+            notes.forEach(({ freq, start, dur }) => {
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(freq, now + start);
+              gain.gain.setValueAtTime(0.001, now + start);
+              gain.gain.exponentialRampToValueAtTime(0.22, now + start + 0.025);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(now + start);
+              osc.stop(now + start + dur + 0.04);
+            });
+          } else if (type === 'alarm') {
             [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
               const osc = audioCtx.createOscillator();
               const gain = audioCtx.createGain();
@@ -1330,6 +1444,51 @@
         return t.accumulatedMs + (t.running && t.startTs ? Math.max(0, nowMs - t.startTs) : 0);
       }
 
+      // Elevator milestone tracker so ding fires exactly once per milestone
+      const elevatorLastMilestone = {
+        eating: 0,
+        aftermeal: 0
+      };
+
+      function triggerElevatorAlert() {
+        playBeep('elevator');
+        const floorGroup = document.getElementById('m3-elevator-floor-group');
+        if (floorGroup) {
+          floorGroup.classList.remove('animate-elevator-blink');
+          void floorGroup.offsetWidth; // Force reflow to restart animation
+          floorGroup.classList.add('animate-elevator-blink');
+        }
+      }
+
+      function getElevatorFloorDigits(sub, elapsedMs) {
+        const unitVal = sub === 'eating'
+          ? Math.floor(elapsedMs / 60000)
+          : Math.floor(elapsedMs / 3600000);
+        if (unitVal <= 0) return { tens: '', ones: 'B' };
+        if (unitVal === 1) return { tens: '', ones: 'G' };
+        const clamped = Math.min(99, unitVal);
+        if (clamped < 10) return { tens: '', ones: String(clamped) };
+        const str = String(clamped);
+        return { tens: str[0], ones: str[1] };
+      }
+
+      function getElevatorFloorLabel(sub, elapsedMs) {
+        const unitVal = sub === 'eating'
+          ? Math.floor(elapsedMs / 60000)
+          : Math.floor(elapsedMs / 3600000);
+        if (unitVal <= 0) return 'B';
+        if (unitVal === 1) return 'G';
+        return String(Math.min(99, unitVal));
+      }
+
+      function syncElevatorOverlayVisibility() {
+        const overlay = document.getElementById('m3-elevator-overlay');
+        const sub = state.mode3.subMode;
+        const isEligible = state.activeMode === 3 && (sub === 'eating' || sub === 'aftermeal');
+        const isOpen = isEligible && Boolean(state.mode3.elevatorMode[sub]);
+        overlay.classList.toggle('hidden', !isOpen);
+      }
+
       function updateMode3(nowMs) {
         const sub = state.mode3.subMode;
         const t = state.mode3.timers[sub];
@@ -1422,6 +1581,49 @@
           startBtn.textContent = elapsedMs > 0 ? 'จับเวลาต่อ' : 'เริ่มจับเวลา';
           startBtn.className = 'flex-1 min-w-[130px] py-3.5 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-sm sm:text-base transition active:scale-95 shadow-lg shadow-emerald-950/50';
         }
+
+        // Elevator milestone checks (every 10 min for eating, every 1 hr for aftermeal)
+        if (sub === 'eating' && t.running) {
+          const milestone10m = Math.floor(Math.floor(elapsedMs / 60000) / 10);
+          if (milestone10m > elevatorLastMilestone.eating && milestone10m > 0) {
+            elevatorLastMilestone.eating = milestone10m;
+            triggerElevatorAlert();
+          }
+        } else if (sub === 'aftermeal' && t.running) {
+          const milestone1h = Math.floor(elapsedMs / 3600000);
+          if (milestone1h > elevatorLastMilestone.aftermeal && milestone1h > 0) {
+            elevatorLastMilestone.aftermeal = milestone1h;
+            triggerElevatorAlert();
+          }
+        }
+
+        // Update Elevator Overlay UI
+        if (sub === 'eating' || sub === 'aftermeal') {
+          const tensEl = document.getElementById('m3-elevator-tens');
+          const onesEl = document.getElementById('m3-elevator-ones');
+          const arrowEl = document.getElementById('m3-elevator-arrow');
+          const elevRunBtn = document.getElementById('m3-elev-btn-toggle-run');
+
+          const digits = getElevatorFloorDigits(sub, elapsedMs);
+          const stageColor = mainEl.style.color || '#FFFFFF';
+          tensEl.textContent = digits.tens;
+          onesEl.textContent = digits.ones;
+          tensEl.style.color = stageColor;
+          onesEl.style.color = stageColor;
+
+          if (t.running) {
+            arrowEl.classList.remove('opacity-0');
+            arrowEl.classList.add('opacity-100');
+            elevRunBtn.textContent = 'หยุดจับเวลา';
+            elevRunBtn.className = 'flex-1 py-3.5 sm:py-4 px-5 rounded-xl bg-black hover:bg-zinc-900 border border-amber-500/70 text-amber-300 font-medium text-base sm:text-xl transition active:scale-95';
+          } else {
+            arrowEl.classList.remove('opacity-100');
+            arrowEl.classList.add('opacity-0');
+            elevRunBtn.textContent = 'จับเวลาต่อ';
+            elevRunBtn.className = 'flex-1 py-3.5 sm:py-4 px-5 rounded-xl bg-black hover:bg-zinc-900 border border-emerald-500/70 text-emerald-300 font-medium text-base sm:text-xl transition active:scale-95';
+          }
+        }
+        syncElevatorOverlayVisibility();
       }
 
       function renderMode3Laps() {
@@ -1892,6 +2094,7 @@
         });
 
         applyZenMode();
+        syncElevatorOverlayVisibility();
         tickAll();
       }
 
@@ -1926,6 +2129,8 @@
 
         document.getElementById('m3-eating-legend').classList.toggle('hidden', sub !== 'eating');
         document.getElementById('m3-aftermeal-legend').classList.toggle('hidden', sub !== 'aftermeal');
+        document.getElementById('m3-btn-elevator').classList.toggle('hidden', sub === 'normal');
+        syncElevatorOverlayVisibility();
         renderMode3Laps();
         updateMode3(Date.now());
       }
@@ -1940,6 +2145,56 @@
             playBeep('click');
             switchMainMode(Number(btn.dataset.mode));
           });
+        });
+
+        function toggleMode3Run() {
+          const sub = state.mode3.subMode;
+          const t = state.mode3.timers[sub];
+          const now = Date.now();
+          if (t.running) {
+            t.accumulatedMs += Math.max(0, now - t.startTs);
+            t.startTs = null;
+            t.running = false;
+            saveState();
+            updateMode3(now);
+            if (sub === 'eating' || sub === 'aftermeal') {
+              triggerElevatorAlert();
+            } else {
+              playBeep('click');
+            }
+          } else {
+            t.startTs = now;
+            t.running = true;
+            // Sync milestone tracker so resuming doesn't re-fire past milestones
+            if (sub === 'eating') {
+              elevatorLastMilestone.eating = Math.floor(Math.floor(getStopwatchElapsedMs(sub, now) / 60000) / 10);
+            } else if (sub === 'aftermeal') {
+              elevatorLastMilestone.aftermeal = Math.floor(getStopwatchElapsedMs(sub, now) / 3600000);
+            }
+            playBeep('click');
+            saveState();
+            updateMode3(now);
+          }
+        }
+
+        document.getElementById('m3-btn-start').addEventListener('click', toggleMode3Run);
+        document.getElementById('m3-elev-btn-toggle-run').addEventListener('click', toggleMode3Run);
+
+        document.getElementById('m3-btn-elevator').addEventListener('click', () => {
+          const sub = state.mode3.subMode;
+          if (sub !== 'eating' && sub !== 'aftermeal') return;
+          state.mode3.elevatorMode[sub] = true;
+          saveState();
+          syncElevatorOverlayVisibility();
+          updateMode3(Date.now());
+        });
+
+        document.getElementById('m3-elev-btn-close').addEventListener('click', () => {
+          const sub = state.mode3.subMode;
+          if (sub !== 'eating' && sub !== 'aftermeal') return;
+          state.mode3.elevatorMode[sub] = false;
+          saveState();
+          syncElevatorOverlayVisibility();
         });
 
         // Header Wake Lock & Sound
@@ -2050,23 +2305,6 @@
           btn.addEventListener('click', () => switchMode3Sub(btn.dataset.m3Sub));
         });
 
-        document.getElementById('m3-btn-start').addEventListener('click', () => {
-          const sub = state.mode3.subMode;
-          const t = state.mode3.timers[sub];
-          const now = Date.now();
-          if (t.running) {
-            t.accumulatedMs += Math.max(0, now - t.startTs);
-            t.startTs = null;
-            t.running = false;
-          } else {
-            t.startTs = now;
-            t.running = true;
-          }
-          playBeep('click');
-          saveState();
-          updateMode3(now);
-        });
-
         document.getElementById('m3-btn-lap').addEventListener('click', () => {
           const sub = state.mode3.subMode;
           const t = state.mode3.timers[sub];
@@ -2083,6 +2321,8 @@
         document.getElementById('m3-btn-reset').addEventListener('click', () => {
           const sub = state.mode3.subMode;
           state.mode3.timers[sub] = { running: false, startTs: null, accumulatedMs: 0, laps: [] };
+          if (sub === 'eating') elevatorLastMilestone.eating = 0;
+          if (sub === 'aftermeal') elevatorLastMilestone.aftermeal = 0;
           playBeep('click');
           saveState();
           renderMode3Laps();
