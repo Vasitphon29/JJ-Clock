@@ -1854,6 +1854,7 @@
         if (unitVal <= 0) return { thou: '', hund: '', tens: '', ones: 'B' };
         if (unitVal === 1) return { thou: '', hund: '', tens: '', ones: 'G' };
         if (unitVal === 13) return { thou: '', hund: '1', tens: '2', ones: 'A' };
+        if (unitVal === 666) return { thou: '6', hund: '6', tens: '5', ones: 'A' };
         if ((unitVal % 100) === 13 && unitVal > 100 && unitVal < 1000) return { thou: String(Math.floor(clamped / 100) % 10), hund: '1', tens: '2', ones: 'A' };
         const clamped = Math.min(9999, unitVal);
         if (clamped < 10) return { thou: '', hund: '', tens: '', ones: String(clamped) };
