@@ -131,7 +131,7 @@
 
     @keyframes elevator-blink-3 {
       0%, 100% { opacity: 1; }
-      50% { opacity: 0.08; }
+      50% { opacity: 0.5; }
     }
 
     .animate-elevator-blink {
@@ -1219,6 +1219,7 @@
         mode3: {
           subMode: 'normal',
           elevatorMode: {
+            normal: false,
             eating: false,
             aftermeal: false
           },
@@ -1833,12 +1834,15 @@
           elevatorLastMilestone.aftermealMin = totalMins;
           elevatorLastMilestone.aftermeal1h = Math.floor(elapsedMs / 3600000);
         }
+        else if (sub === 'normal') {
+          elevatorLastMilestone.aftermealMin = totalMins;
+        }
       }
 
       function triggerElevatorAlert() {
         playBeep('elevator');
         const floorGroup = document.getElementById('m3-elevator-floor-group');
-        if (floorGroup) {
+        if (floorGroup ) {
           floorGroup.classList.remove('animate-elevator-blink');
           void floorGroup.offsetWidth;
           floorGroup.classList.add('animate-elevator-blink');
@@ -1849,6 +1853,8 @@
         const unitVal = Math.floor(elapsedMs / 60000);
         if (unitVal <= 0) return { thou: '', hund: '', tens: '', ones: 'B' };
         if (unitVal === 1) return { thou: '', hund: '', tens: '', ones: 'G' };
+        if (unitVal === 13) return { thou: '', hund: '1', tens: '2', ones: 'A' };
+        if ((unitVal % 100) === 13 && unitVal > 100 && unitVal < 1000) return { thou: String(Math.floor(clamped / 100) % 10), hund: '1', tens: '2', ones: 'A' };
         const clamped = Math.min(9999, unitVal);
         if (clamped < 10) return { thou: '', hund: '', tens: '', ones: String(clamped) };
         if (clamped < 100) return { thou: '', hund: '', tens: String(Math.floor(clamped / 10) % 10), ones: String(clamped % 10) };
@@ -1860,7 +1866,7 @@
       function syncElevatorOverlayVisibility() {
         const overlay = document.getElementById('m3-elevator-overlay');
         const sub = state.mode3.subMode;
-        const isEligible = state.activeMode === 3 && (sub === 'eating' || sub === 'aftermeal');
+        const isEligible = state.activeMode === 3;
         const isOpen = isEligible && Boolean(state.mode3.elevatorMode[sub]);
         overlay.classList.toggle('hidden', !isOpen);
       }
@@ -2001,8 +2007,15 @@
             playSynthesizedSound();
           }
         }
+        else if(t.running){
+          const totalMins = Math.floor(elapsedMs / 60000);
+          if (totalMins > elevatorLastMilestone.aftermealMin && totalMins > 0) {
+            elevatorLastMilestone.aftermealMin = totalMins;
+            playSynthesizedSound();
+          }
+        }
 
-        if (sub === 'eating' || sub === 'aftermeal') {
+        if (sub === 'normal' || sub === 'eating' || sub === 'aftermeal') {
           const thouEl = document.getElementById('m3-elevator-thou');
           const hundEl = document.getElementById('m3-elevator-hund');
           const tensEl = document.getElementById('m3-elevator-tens');
@@ -2534,7 +2547,7 @@
 
         document.getElementById('m3-eating-legend').classList.toggle('hidden', sub !== 'eating');
         document.getElementById('m3-aftermeal-legend').classList.toggle('hidden', sub !== 'aftermeal');
-        document.getElementById('m3-btn-elevator').classList.toggle('hidden', sub === 'normal');
+        document.getElementById('m3-btn-elevator').classList.toggle('hidden');
         document.getElementById('m3-audio-hint').classList.toggle('hidden', sub === 'normal');
         syncElevatorOverlayVisibility();
         renderMode3Laps();
@@ -2601,7 +2614,7 @@
             syncMilestonesForSub(sub, t.accumulatedMs);
             saveState();
             updateMode3(now);
-            if (sub === 'eating' || sub === 'aftermeal') {
+            if (sub === 'normal' || sub === 'eating' || sub === 'aftermeal' ) {
               triggerElevatorAlert();
             } else {
               playBeep('click');
@@ -2623,7 +2636,6 @@
         document.getElementById('m3-btn-elevator').addEventListener('click', () => {
           unlockAudio();
           const sub = state.mode3.subMode;
-          if (sub !== 'eating' && sub !== 'aftermeal') return;
           state.mode3.elevatorMode[sub] = true;
           saveState();
           syncElevatorOverlayVisibility();
@@ -2632,7 +2644,6 @@
 
         document.getElementById('m3-elev-btn-close').addEventListener('click', () => {
           const sub = state.mode3.subMode;
-          if (sub !== 'eating' && sub !== 'aftermeal') return;
           state.mode3.elevatorMode[sub] = false;
           saveState();
           syncElevatorOverlayVisibility();
@@ -2776,6 +2787,9 @@
           if (sub === 'aftermeal') {
             elevatorLastMilestone.aftermealMin = 0;
             elevatorLastMilestone.aftermeal1h = 0;
+          }
+          if (sub === 'normal') {
+            elevatorLastMilestone.aftermealMin = 0;
           }
           playBeep('click');
           saveState();
