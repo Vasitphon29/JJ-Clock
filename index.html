@@ -116,7 +116,7 @@
       font-size: calc(clamp(5.2rem, min(29vw, 56vh), 35rem) * var(--elev-scale));
       line-height: var(--digital-line-height);
       width: var(--elev-slot-width);
-      height: 0.825em;
+      height: var(--elev-height);
     }
 
     .elevator-ghost-digit {
@@ -978,7 +978,8 @@
           lineHeight: 0.7,
           elevSlotWidth: '0.57em',
           elevScale: 1.25,
-          elevGap: '0.04em'
+          elevGap: '0.04em',
+          heightElevator: 0.80
         },
         {
           id: 'digital-7-mono',
@@ -990,7 +991,8 @@
           lineHeight: 0.68,
           elevSlotWidth: '0.50em',
           elevScale: 1.30,
-          elevGap: '0.04em'
+          elevGap: '0.04em',
+          heightElevator: 0.80
         },
         {
           id: 'Digit',
@@ -1002,7 +1004,8 @@
           lineHeight: 0.78,
           elevSlotWidth: '0.58em',
           elevScale: 1.00,
-          elevGap: '0.00em'
+          elevGap: '0.00em',
+          heightElevator: 0.80
         },
         {
           id: 'DSEG7-Modern',
@@ -1014,7 +1017,8 @@
           lineHeight: 1.02,
           elevSlotWidth: '0.75em',
           elevScale: 0.90,
-          elevGap: '0.06em'
+          elevGap: '0.06em',
+          heightElevator: 0.90
         },
         {
           id: 'Digital Numbers',
@@ -1026,7 +1030,8 @@
           lineHeight: 0.98,
           elevSlotWidth: '0.73em',
           elevScale: 0.92,
-          elevGap: '0.05em'
+          elevGap: '0.05em',
+          heightElevator: 0.80
         },
         {
           id: 'DSEG7-Classic',
@@ -1038,7 +1043,8 @@
           lineHeight: 1.05,
           elevSlotWidth: '0.78em',
           elevScale: 0.98,
-          elevGap: '0.08em'
+          elevGap: '0.08em',
+          heightElevator: 0.90
         },
         {
           id: 'dseg14-classic',
@@ -1050,7 +1056,8 @@
           lineHeight: 1.08,
           elevSlotWidth: '0.78em',
           elevScale: 0.76,
-          elevGap: '0.06em'
+          elevGap: '0.06em',
+          heightElevator: 0.90
         },
         {
           id: 'quartz-ms',
@@ -1062,7 +1069,8 @@
           lineHeight: 1.08,
           elevSlotWidth: '0.54em',
           elevScale: 1.15,
-          elevGap: '0.00em'
+          elevGap: '0.00em',
+          heightElevator: 0.90
         }
       ];
 
@@ -1078,6 +1086,7 @@
         root.style.setProperty('--digital-tracking', font.tracking);
         root.style.setProperty('--digital-line-height', String(font.lineHeight));
         root.style.setProperty('--elev-slot-width', font.elevSlotWidth);
+        root.style.setProperty('--elev-height', font.heightElevator);
         root.style.setProperty('--elev-scale', String(font.elevScale));
         root.style.setProperty('--elev-gap', font.elevGap || '0.04em');
 
