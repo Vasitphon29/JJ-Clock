@@ -539,19 +539,22 @@
       </div>
 
       <!-- Sub-mode Legends or Lap History -->
-      <div id="m3-eating-legend" class="hidden w-full max-w-2xl grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-[11px]">
-        <div class="p-2 rounded-xl bg-zinc-950 border border-amber-500/30 text-amber-400">0-15 นาที: เริ่มทาน ค่อยๆ เคี้ยว</div>
-        <div class="p-2 rounded-xl bg-zinc-950 border border-sky-500/30 text-sky-400">15-20 นาที: กำลังดี สม่ำเสมอ</div>
+      <div id="m3-eating-legend" class="hidden w-full max-w-2xl grid grid-cols-2 sm:grid-cols-6 gap-1.5 text-[11px]">
+        <div class="p-2 rounded-xl bg-zinc-950 border border-red-500/30 text-red-400">0-10 นาที: เริ่มทาน ค่อยๆ เคี้ยว</div>
+        <div class="p-2 rounded-xl bg-zinc-950 border border-orange-500/30 text-orange-400">10-15 นาที: ยังถือว่าเร็ว ค่อยๆ เคี้ยว</div>
+        <div class="p-2 rounded-xl bg-zinc-950 border border-yellow-500/30 text-yellow-400">15-20 นาที: กำลังดี สม่ำเสมอ</div>
         <div class="p-2 rounded-xl bg-zinc-950 border border-emerald-500/40 text-emerald-400 font-medium">20-30 นาที: เหมาะสมที่สุด</div>
-        <div class="p-2 rounded-xl bg-zinc-950 border border-lime-500/30 text-lime-400">30-60 นาที: ใกล้ครบ สังเกตอิ่ม</div>
-        <div class="p-2 rounded-xl bg-zinc-950 border border-red-500/30 text-red-400 col-span-2 sm:col-span-1">60+ นาที: ควรหยุดพัก</div>
+        <div class="p-2 rounded-xl bg-zinc-950 border border-sky-500/30 text-sky-400">30-60 นาที: ใกล้ครบ สังเกตอิ่ม</div>
+        <div class="p-2 rounded-xl bg-zinc-950 border border-violet-500/30 text-violet-400 col-span-2 sm:col-span-1">60+ นาที: ควรหยุดพัก</div>
       </div>
 
-      <div id="m3-aftermeal-legend" class="hidden w-full max-w-2xl grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px]">
-        <div class="p-2 rounded-xl bg-zinc-950 border border-amber-500/30 text-amber-400">0-30 นาที: ห้ามนอนราบ เดินเบาๆ</div>
-        <div class="p-2 rounded-xl bg-zinc-950 border border-sky-500/30 text-sky-400">30 นาที-2 ชม.: กำลังย่อยอาหาร</div>
-        <div class="p-2 rounded-xl bg-zinc-950 border border-emerald-500/30 text-emerald-400">2-4 ชม.: ย่อยเสร็จ ออกกำลังกายได้</div>
-        <div class="p-2 rounded-xl bg-zinc-950 border border-violet-500/30 text-violet-400">4+ ชม.: ท้องว่าง พร้อมมื้อถัดไป</div>
+      <div id="m3-aftermeal-legend" class="hidden w-full max-w-2xl grid grid-cols-2 sm:grid-cols-6 gap-1.5 text-[11px]">
+        <div class="p-2 rounded-xl bg-zinc-950 border border-red-500/30 text-red-400">0-30 นาที: ห้ามนอนราบ เดินเบาๆ</div>
+        <div class="p-2 rounded-xl bg-zinc-950 border border-orange-500/30 text-orange-400">30 นาที-2 ชม.: กำลังย่อยอาหาร</div>
+        <div class="p-2 rounded-xl bg-zinc-950 border border-yellow-500/30 text-yellow-400">2-3 ชม.: ย่อยใกล้เสร็จ</div>
+        <div class="p-2 rounded-xl bg-zinc-950 border border-emerald-500/30 text-emerald-400">3-4 ชม.: ออกกำลังกายได้ นอนได้ถ้าเป็นมื้อเบา</div>
+        <div class="p-2 rounded-xl bg-zinc-950 border border-sky-500/30 text-sky-400">4-8 ชม.: ดีที่สุดสำหรับการนอน ออกกำลังกาย</div>
+        <div class="p-2 rounded-xl bg-zinc-950 border border-violet-500/30 text-violet-400">8+ ชม.: ช่วงพักท้อง</div>
       </div>
 
       <!-- Laps List -->
@@ -1884,60 +1887,81 @@
           descEl.textContent = 'บันทึกเวลาต่อเนื่องแม้สลับไปใช้แอปอื่น';
           pillEl.textContent = t.running ? 'กำลังจับเวลา' : (elapsedMs > 0 ? 'หยุดชั่วคราว' : 'พร้อมเริ่ม');
         } else if (sub === 'eating') {
-          if (mins < 15) {
-            mainEl.style.color = '#FBBF24';
-            dotEl.className = 'w-3 h-3 rounded-full bg-amber-400 shrink-0';
-            titleEl.textContent = '0–15 นาที: เพิ่งเริ่มทาน ค่อยๆ เคี้ยวให้ละเอียด';
+          if (mins < 10) {
+            mainEl.style.color = '#EF4444';
+            dotEl.className = 'w-3 h-3 rounded-full bg-red-400 shrink-0';
+            titleEl.textContent = '0–10 นาที: เพิ่งเริ่มทาน ค่อยๆ เคี้ยวให้ละเอียด';
             descEl.textContent = 'เคี้ยวอาหารคำละ 20–30 ครั้ง ช่วยลดภาระกระเพาะ';
             pillEl.textContent = 'ช่วงเริ่มต้น';
+          } else if (mins < 15) {
+            mainEl.style.color = '#FF9500';
+            dotEl.className = 'w-3 h-3 rounded-full bg-orange-400 shrink-0';
+            titleEl.textContent = '10–15 นาที: ยังถือว่าเร็ว ให้ค่อยๆ เคี้ยวให้ละเอียด';
+            descEl.textContent = 'ยังคงเคี้ยวอาหารคำละ 20–30 ครั้ง ช่วยลดภาระกระเพาะ';
+            pillEl.textContent = 'ยังถือว่าเร็ว';
           } else if (mins < 20) {
-            mainEl.style.color = '#38BDF8';
-            dotEl.className = 'w-3 h-3 rounded-full bg-sky-400 shrink-0';
+            mainEl.style.color = '#F6FF00';
+            dotEl.className = 'w-3 h-3 rounded-full bg-yellow-500 shrink-0';
             titleEl.textContent = '15–20 นาที: กำลังดี ทานช้าๆ อย่างสม่ำเสมอ';
             descEl.textContent = 'ร่างกายกำลังส่งสัญญาณความอิ่มไปยังสมอง';
             pillEl.textContent = 'จังหวะดี';
-          } else if (mins <= 30) {
-            mainEl.style.color = '#10B981';
-            dotEl.className = 'w-3 h-3 rounded-full bg-emerald-500 shrink-0';
+          } else if (mins < 30) {
+            mainEl.style.color = '#00E05A';
+            dotEl.className = 'w-3 h-3 rounded-full bg-green-400 shrink-0';
             titleEl.textContent = '20–30 นาที: ช่วงเวลาทอง เหมาะสมที่สุด';
             descEl.textContent = 'ฮอร์โมนความอิ่ม (Leptin) ทำงานเต็มที่ อิ่มพอดีไม่แน่นท้อง';
             pillEl.textContent = 'เหมาะสมที่สุด';
-          } else if (mins <= 60) {
-            mainEl.style.color = '#A3E635';
-            dotEl.className = 'w-3 h-3 rounded-full bg-lime-400 shrink-0';
-            titleEl.textContent = '30–60 นาที: ทานนานพอสมควรแล้ว สังเกตความอิ่ม';
+          }
+          else if (mins < 60) {
+            mainEl.style.color = '#02E8DD';
+            dotEl.className = 'w-3 h-3 rounded-full bg-sky-400 shrink-0';
+            titleEl.textContent = '30–60 นาที: สังเกตความอิ่ม';
             descEl.textContent = 'หากเริ่มรู้สึกอิ่ม 80% ควรทยอยหยุดทาน';
             pillEl.textContent = 'ควรสังเกตอิ่ม';
           } else {
-            mainEl.style.color = '#EF4444';
-            dotEl.className = 'w-3 h-3 rounded-full bg-red-500 shrink-0';
+            mainEl.style.color = '#A78BFA';
+            dotEl.className = 'w-3 h-3 rounded-full bg-violet-500 shrink-0';
             titleEl.textContent = 'เกิน 60 นาทีแล้ว: ควรหยุดพักการทาน';
             descEl.textContent = 'การทานนานเกินไปอาจทำให้รับพลังงานเกินความจำเป็น';
             pillEl.textContent = 'เกินเวลาแนะนำ';
           }
         } else if (sub === 'aftermeal') {
           if (mins < 30) {
-            mainEl.style.color = '#FBBF24';
-            dotEl.className = 'w-3 h-3 rounded-full bg-amber-400 shrink-0';
+            mainEl.style.color = '#EF4444';
+            dotEl.className = 'w-3 h-3 rounded-full bg-red-400 shrink-0';
             titleEl.textContent = '0–30 นาทีหลังทาน: ห้ามนอนราบ ป้องกันกรดไหลย้อน';
             descEl.textContent = 'นั่งตัวตรงหรือเดินช้าๆ เบาๆ 10–15 นาที ช่วยคุมระดับน้ำตาล';
             pillEl.textContent = 'ห้ามนอนราบ';
           } else if (mins < 120) {
-            mainEl.style.color = '#38BDF8';
-            dotEl.className = 'w-3 h-3 rounded-full bg-sky-400 shrink-0';
+            mainEl.style.color = '#FF9500';
+            dotEl.className = 'w-3 h-3 rounded-full bg-orange-400 shrink-0';
             titleEl.textContent = '30 นาที – 2 ชั่วโมง: กระเพาะกำลังย่อยอาหาร';
             descEl.textContent = 'หลีกเลี่ยงการออกกำลังกายหนัก เลือดกำลังไปเลี้ยงระบบย่อย';
             pillEl.textContent = 'กำลังย่อย';
-          } else if (mins < 240) {
-            mainEl.style.color = '#10B981';
-            dotEl.className = 'w-3 h-3 rounded-full bg-emerald-500 shrink-0';
-            titleEl.textContent = '2–4 ชั่วโมง: อาหารย่อยเกือบสมบูรณ์แล้ว';
+          } else if (mins < 180) {
+            mainEl.style.color = '#F6FF00';
+            dotEl.className = 'w-3 h-3 rounded-full bg-yellow-500 shrink-0';
+            titleEl.textContent = '2–3 ชั่วโมง: อาหารย่อยเกือบสมบูรณ์แล้ว';
             descEl.textContent = 'สามารถออกกำลังกายหรือนอนหลับได้อย่างสบายท้อง';
+            pillEl.textContent = 'ย่อยเสร็จแล้ว';
+          }
+          else if (mins < 240) {
+            mainEl.style.color = '#00E05A';
+            dotEl.className = 'w-3 h-3 rounded-full bg-emerald-500 shrink-0';
+            titleEl.textContent = '3–4 ชั่วโมง: อาหารย่อยเกือบสมบูรณ์แล้ว';
+            descEl.textContent = 'สามารถออกกำลังกายหรือนอนหลับได้อย่างสบายท้อง';
+            pillEl.textContent = 'ย่อยเสร็จแล้ว';
+          }
+          else if (mins < 480) {
+            mainEl.style.color = '#02E8DD';
+            dotEl.className = 'w-3 h-3 rounded-full bg-sky-500 shrink-0';
+            titleEl.textContent = '4–8 ชั่วโมง: อาหารย่อยสมบูรณ์แล้ว';
+            descEl.textContent = 'ดีที่สุดสำหรับช่วงนี้';
             pillEl.textContent = 'ย่อยเสร็จแล้ว';
           } else {
             mainEl.style.color = '#A78BFA';
             dotEl.className = 'w-3 h-3 rounded-full bg-violet-400 shrink-0';
-            titleEl.textContent = '4+ ชั่วโมง: กระเพาะว่าง เข้าสู่ช่วงพักระบบย่อย';
+            titleEl.textContent = '8+ ชั่วโมง: กระเพาะว่าง เข้าสู่ช่วงพักระบบย่อย';
             descEl.textContent = 'พร้อมสำหรับมื้อถัดไปหากอยู่ในช่วงเวลาที่เหมาะสม';
             pillEl.textContent = 'พร้อมมื้อถัดไป';
           }
