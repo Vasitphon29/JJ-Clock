@@ -113,10 +113,10 @@
     }
 
     .elevator-digit-slot {
-      font-size: calc(clamp(5.2rem, min(29vw, 50vh), 29rem) * var(--elev-scale));
+      font-size: calc(clamp(5.2rem, min(29vw, 51vh), 35rem) * var(--elev-scale));
       line-height: var(--digital-line-height);
       width: var(--elev-slot-width);
-      height: 0.65em;
+      height: 0.72em;
     }
 
     .elevator-ghost-digit {
@@ -125,8 +125,8 @@
     }
 
     .elevator-arrow-svg {
-      width: clamp(2.75rem, 6.5vw, 6rem);
-      height: clamp(2.75rem, 6.5vw, 6rem);
+      width: clamp(4.75rem, 4.5vw, 8rem);
+      height: clamp(4.75rem, 4.5vw, 8rem);
     }
 
     @keyframes elevator-blink-3 {
@@ -863,7 +863,7 @@
 
   <!-- ==================== FULL-SCREEN ELEVATOR FLOOR DISPLAY OVERLAY ==================== -->
   <div id="m3-elevator-overlay" class="hidden fixed inset-0 z-[100] bg-black flex flex-col items-center justify-center px-2 sm:px-6 md:px-10 py-6 select-none overflow-hidden">
-    <div class="w-full max-w-[96vw] flex-1 flex flex-col items-center justify-center gap-6 sm:gap-10">
+    <div class="w-full max-w-[96vw] flex-1 flex flex-col items-center justify-center gap-0 sm:gap-5">
 
       <!-- Four Fixed-Width 7-Segment/14-Segment Digit Slots (Full-Width Centered) -->
       <div id="m3-elevator-floor-group" class="w-full max-w-[96vw] flex items-center justify-center mx-auto">
